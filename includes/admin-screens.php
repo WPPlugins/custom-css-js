@@ -584,7 +584,7 @@ class CustomCSSandJS_Admin {
      */
     private function build_search_tree() {
 
-        $posts = query_posts( 'post_type=custom-css-js&post_status=publish' );
+        $posts = query_posts( 'post_type=custom-css-js&post_status=publish&nopaging=true' );
 
         if ( ! is_array( $posts ) || count( $posts ) == 0 ) {
             return false;

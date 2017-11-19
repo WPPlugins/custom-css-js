@@ -6,7 +6,7 @@ Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
 Tested up to: 4.4.2
-Stable tag: 1.5
+Stable tag: 1.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,6 +111,10 @@ PHP >= 5.3
 3. Add/Edit CSS
 
 == Changelog ==
+
+= 1.6 =
+* 04/26/2016
+* Fix: the number of codes were limited because query_posts is automatically inserting a limit 
 
 = 1.5 =
 * 10/03/2016
