@@ -46,6 +46,8 @@ class CustomCSSandJS_Admin {
         add_action( 'edit_form_after_title', array( $this, 'codemirror_editor' ) );
         add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
         add_action( 'save_post', array( $this, 'options_save_meta_box_data' ) );
+        add_action( 'trashed_post', array( $this, 'trash_post') );
+        add_action( 'untrashed_post', array( $this, 'trash_post') );
 
         $this->main = CustomCSSandJS();
     }
@@ -578,6 +580,14 @@ class CustomCSSandJS_Admin {
 
         update_option( 'custom-css-js-tree', $tree );
     }
+
+    /**
+     * Rebuilt the tree when you trash or restore a custom code
+     */
+    function trash_post( $post_id ) {
+        $this->build_search_tree( );
+    }
+
 }
 
 return new CustomCSSandJS_Admin();
