@@ -108,12 +108,12 @@ class CustomCSSandJS_Notices {
 
 
         if ( $notice == '12_days' ) {
-            $link = 'http://www.silkypress.com/simple-custom-css-js-pro-offer/';
+            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-offer/';
         } else {
-            $link = 'http://www.silkypress.com/simple-custom-css-js-pro-special-offer/?a=' . $this->convert_numbers_letters( $this->activation_time );
+            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-special-offer/?a=' . $this->convert_numbers_letters( $this->activation_time );
         }
 
-        $lower_part = sprintf( '<div style="margin-top: 7px;"><a href="%s">%s</a> | <a href="#" class="dismiss_notice"  target="_parent">%s</a></div>', $link, 'Get ' . $product_name, 'Dismiss this notice' ); 
+        $lower_part = sprintf( '<div style="margin-top: 7px;"><a href="%s" target="_blank">%s</a> | <a href="#" class="dismiss_notice"  target="_parent">%s</a></div>', $link, 'Get ' . $product_name, 'Dismiss this notice' ); 
 
         switch ( $notice ) {
             case '1_day' :

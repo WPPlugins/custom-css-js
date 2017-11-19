@@ -6,6 +6,7 @@ jQuery(document).ready( function($) {
             lineNumbers: true,
             mode: $("#content").attr('mode'),
             matchBrackets: true,
+            scrollbarStyle: "simple",
         });
     }
 });

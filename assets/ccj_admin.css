@@ -32,7 +32,6 @@
 /**
  * Change the `edit` screen
  */
-h1 .page-title-action { display: none; }
 .inline.hide-if-no-js{ display: none; }
 .view-switch { display: none; }
 #modified { width: 140px; }
@@ -65,7 +64,6 @@ h1 .page-title-action { display: none; }
     border-bottom: 0;
 }
 
-.page-title-action { display: none; }
 #minor-publishing { display: none; }
 #post-body #normal-sortables { min-height: 0px; }
 .CodeMirror { 

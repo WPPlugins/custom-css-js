@@ -62,7 +62,6 @@ class CustomCSSandJS_Admin {
             'admin_menu' => 'admin_menu',
             'admin_enqueue_scripts' => 'admin_enqueue_scripts',
             'current_screen' => 'current_screen',
-            'admin_notices' => 'add_new_buttons',
             'admin_notices' => 'create_uploads_directory',
             'edit_form_after_title' => 'codemirror_editor',
             'add_meta_boxes' => 'add_meta_boxes',
@@ -124,7 +123,8 @@ class CustomCSSandJS_Admin {
             wp_enqueue_script( 'codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
             wp_enqueue_style( 'codemirror', $cm . '/codemirror-compressed.css', array(), $v );
             wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
-
+            wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('codemirror'), $v, false );
+            wp_enqueue_style( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
         }
     }
 
@@ -169,6 +169,10 @@ class CustomCSSandJS_Admin {
             add_action( 'admin_head', array( $this, 'current_screen_post' ) ); 
         }
 
+        if ( $current_screen->base == 'edit' ) {
+            add_action( 'admin_head', array( $this, 'current_screen_edit' ) );
+        }
+
         wp_deregister_script( 'autosave' );
     }
 
@@ -180,7 +184,7 @@ class CustomCSSandJS_Admin {
     function add_new_buttons() {
         $current_screen = get_current_screen();
 
-        if ( $current_screen->base != 'edit' || $current_screen->post_type != 'custom-css-js' ) {
+        if ( (isset($current_screen->action ) && $current_screen->action == 'add') || $current_screen->post_type != 'custom-css-js' ) {
             return false;
         }
 ?>
@@ -281,6 +285,24 @@ class CustomCSSandJS_Admin {
         return get_post_meta( $post_id, '_active', true ) !== 'no';
     }
 
+    /**
+     * Reformat the `edit` screen
+     */
+    function current_screen_edit() {
+        ?>
+        <script type="text/javascript">
+             /* <![CDATA[ */
+            jQuery(window).ready(function($){
+                var h1 = 'Custom Code ';
+                h1 += '<a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action">Add CSS Code</a>';
+                h1 += '<a href="post-new.php?post_type=custom-css-js&language=js" class="page-title-action">Add JS Code</a>';
+                $("#wpbody-content h1").html(h1); 
+            });
+
+        </script>
+        <?php
+    }
+
 
 
     /**
@@ -301,11 +323,16 @@ class CustomCSSandJS_Admin {
 
         $title = $action . ' ' . strtoupper( $language ) . ' code';
 
+        if ( $action == 'Edit' ) {
+            $title .= ' <a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action">Add CSS Code</a> ';
+            $title .= '<a href="post-new.php?post_type=custom-css-js&language=js" class="page-title-action">Add JS Code</a>';
+        }
+
         ?>
         <script type="text/javascript">
              /* <![CDATA[ */
             jQuery(window).ready(function($){
-                $("#wpbody-content h1").text('<?php echo $title; ?>');
+                $("#wpbody-content h1").html('<?php echo $title; ?>');
                 $("#message.updated.notice").html('<p>Code updated</p>');
 
                 var from_top = -$("#normal-sortables").height(); 
@@ -504,7 +531,7 @@ class CustomCSSandJS_Admin {
 
             <div class="ccj_only_premium ccj_only_premium-right">
                 <div> 
-                    <a href="http://www.silkypress.com/simple-custom-css-js-pro/">Only available in Premium version</a>
+                    <a href="https://www.silkypress.com/simple-custom-css-js-pro/" target="_blank">Only available in Premium version</a>
                 </div>
             </div>
 
