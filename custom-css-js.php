@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 2.7 
+ * Version: 2.8 
  * Author: Diana Burduja
  * Author URI: https://www.silkypress.com/
  * License: GPL2
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'CustomCSSandJS' ) ) :
-    define( 'CCJ_VERSION', '2.7' );
+    define( 'CCJ_VERSION', '2.8' );
 /**
  * Main CustomCSSandJS Class
  *
@@ -73,7 +73,6 @@ final class CustomCSSandJS {
         $this->upload_url = $wp_upload_dir['baseurl'] . '/custom-css-js';
          if ( is_admin() ) {
             include_once( 'includes/admin-screens.php' );
-            include_once( 'includes/admin-notices.php' );
             include_once( 'includes/admin-addons.php' );
             include_once( 'includes/admin-warnings.php' );
          }
@@ -177,6 +176,7 @@ final class CustomCSSandJS {
         // link the HTML code
         if ( strpos( $function, 'html' ) !== false ) {
             foreach( $args as $_post_id ) {
+                $_post_id = str_replace('.html', '', $_post_id);
                 $post = get_post( $_post_id );
                 echo $post->post_content . PHP_EOL;
             }            

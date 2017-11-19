@@ -140,6 +140,16 @@ class CustomCSSandJS_Admin {
             wp_enqueue_script('cm-css', $cmm . 'css/css.js',               array('ccj_codemirror'), $v, false);
             wp_enqueue_script('cm-htmlmixed', $cmm . 'htmlmixed/htmlmixed.js', array('ccj_codemirror'), $v, false);
 
+            $cma = $cm . '/addon/';
+            wp_enqueue_script('cm-dialog', $cma . 'dialog.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-search', $cma . 'search.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-searchcursor', $cma . 'searchcursor.js',array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-jump-to-line', $cma . 'jump-to-line.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'matchesonscrollbar.css', array(), $v );
+            wp_enqueue_style('cm-dialog', $cma . 'dialog.css', array(), $v );
+            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'matchesonscrollbar.css', array(), $v );
+
+
         }
     }
 
@@ -299,7 +309,7 @@ class CustomCSSandJS_Admin {
             if ( $this->is_active( $post_id ) ) {
                 echo '<span class="dashicons dashicons-star-filled" title="The code is active. Click to inactivate it"></span>';
             } else {
-                echo '<span class="dashicons dashicons-star-empty" title="The code is inactive. Click to activate it"></span>';
+                echo '<span class="dashicons dashicons-star-empty ccj_row" title="The code is inactive. Click to activate it"></span>';
             }
             echo '</a>';
 

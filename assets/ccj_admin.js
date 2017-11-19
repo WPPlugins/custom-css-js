@@ -46,5 +46,13 @@ jQuery(document).ready( function($) {
 
 
     }
+
+    // Make the inactive rows opaque
+    if ( $('.dashicons-star-empty.ccj_row').length > 0 ) {
+        $('.dashicons-star-empty.ccj_row').each(function(){
+            $(this).parent().parent().parent().css('opacity', '0.4');
+        });
+    }
+
 });
 

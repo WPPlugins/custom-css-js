@@ -6,7 +6,7 @@ Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
 Tested up to: 4.6
-Stable tag: 2.7 
+Stable tag: 2.8 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -114,6 +114,11 @@ PHP >= 5.3
 $. Add/Edit HTML 
 
 == Changelog ==
+
+= 2.8 =
+* 10/09/2016
+* Feature: add search within the editor accessible with Ctrl+F
+* Feature: make the inactive rows opaque
 
 = 2.7 =
 * 09/04/2016
