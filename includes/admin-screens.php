@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * CustomCSSandJS_Admin 
+ * CustomCSSandJS_Admin
  */
 class CustomCSSandJS_Admin {
 
@@ -105,7 +105,7 @@ class CustomCSSandJS_Admin {
         $screen = get_current_screen();
 
         // Only for custom-css-js post type
-        if ( $screen->post_type != 'custom-css-js' ) 
+        if ( $screen->post_type != 'custom-css-js' )
             return false;
 
         // Some handy variables
@@ -118,12 +118,16 @@ class CustomCSSandJS_Admin {
         wp_enqueue_script( 'ccj_admin' );
         wp_enqueue_style( 'ccj_admin', $a . '/ccj_admin.css', array(), $v );
 
-       
+
         // Only for the new/edit Code's page
-        if ( $hook == 'post-new.php' || $hook == 'post.php' ) { 
+        if ( $hook == 'post-new.php' || $hook == 'post.php' ) {
             wp_enqueue_style( 'jquery-ui', 'https://code.jquery.com/ui/1.12.0/themes/base/jquery-ui.css', array(), $v );
+            /*
             wp_enqueue_script( 'ccj_codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
             wp_enqueue_style( 'ccj_codemirror', $cm . '/codemirror-compressed.css', array(), $v );
+            */
+            wp_enqueue_script( 'ccj_codemirror', $cm . '/lib/codemirror.js', array( 'jquery' ), $v, false);
+            wp_enqueue_style( 'ccj_codemirror', $cm . '/lib/codemirror.css', array(), $v );
             wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
             wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('ccj_codemirror'), $v, false );
             wp_enqueue_style( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
@@ -136,14 +140,25 @@ class CustomCSSandJS_Admin {
             wp_enqueue_script('cm-htmlmixed', $cmm . 'htmlmixed/htmlmixed.js', array('ccj_codemirror'), $v, false);
 
             $cma = $cm . '/addon/';
-            wp_enqueue_script('cm-dialog', $cma . 'dialog.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-search', $cma . 'search.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-searchcursor', $cma . 'searchcursor.js',array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-jump-to-line', $cma . 'jump-to-line.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'matchesonscrollbar.css', array(), $v );
-            wp_enqueue_style('cm-dialog', $cma . 'dialog.css', array(), $v );
-            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'matchesonscrollbar.css', array(), $v );
+            wp_enqueue_script('cm-dialog', $cma . 'dialog/dialog.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-search', $cma . 'search/search.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-searchcursor', $cma . 'search/searchcursor.js',array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-jump-to-line', $cma . 'search/jump-to-line.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-matchesonscrollbar', $cma . 'search/matchesonscrollbar.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_style('cm-dialog', $cma . 'dialog/dialog.css', array(), $v );
+            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'search/matchesonscrollbar.css', array(), $v );
 
+            // remove the assets from other plugins so it doesn't interfere with CodeMirror
+            global $wp_scripts;
+            if (is_array($wp_scripts->registered) && count($wp_scripts->registered) != 0) {
+              foreach($wp_scripts->registered as $_key => $_value) {
+                if (!isset($_value->src)) continue;
+
+                if (strstr($_value->src, 'wp-content/plugins') !== false && strstr($_value->src, 'plugins/custom-css-js/assets') === false) {
+                  unset($wp_scripts->registered[$_key]);
+                }
+              }
+            }
 
         }
     }
@@ -154,7 +169,7 @@ class CustomCSSandJS_Admin {
      */
     public function cm_localize() {
 
-        $vars = array( 
+        $vars = array(
             'scroll' => '1',
             'active' => __('Active', 'custom-css-js'),
             'inactive' => __('Inactive', 'custom-css-js'),
@@ -188,7 +203,7 @@ class CustomCSSandJS_Admin {
 
     public function add_meta_boxes() {
         add_meta_box('custom-code-options', __('Options', 'custom-css-js'), array( $this, 'custom_code_options_meta_box_callback'), 'custom-css-js', 'side', 'low');
-        
+
         remove_meta_box( 'slugdiv', 'custom-css-js', 'normal' );
     }
 
@@ -224,7 +239,7 @@ class CustomCSSandJS_Admin {
         }
 
         if ( $current_screen->base == 'post' ) {
-            add_action( 'admin_head', array( $this, 'current_screen_post' ) ); 
+            add_action( 'admin_head', array( $this, 'current_screen_post' ) );
         }
 
         if ( $current_screen->base == 'edit' ) {
@@ -302,19 +317,19 @@ class CustomCSSandJS_Admin {
                 $h_time = mysql2date( __( 'Y/m/d' ), $m_time );
             }
 
-            echo $h_time; 
+            echo $h_time;
         }
 
         if ( $column == 'active' ) {
             $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post_id ), 'ccj-active-code-' .$post_id );
             if ( $this->is_active( $post_id ) ) {
                 $active_title = __('The code is active. Click to deactivate it', 'custom-css-js');
-                $active_icon = 'dashicons-star-filled'; 
+                $active_icon = 'dashicons-star-filled';
             } else {
                 $active_title = __('The code is inactive. Click to activate it', 'custom-css-js');
                 $active_icon = 'dashicons-star-empty ccj_row';
             }
-            echo '<a href="' . esc_url( $url ) . '" class="ccj_activate_deactivate" data-code-id="'.$post_id.'" title="'.$active_title . '">' . 
+            echo '<a href="' . esc_url( $url ) . '" class="ccj_activate_deactivate" data-code-id="'.$post_id.'" title="'.$active_title . '">' .
                 '<span class="dashicons '.$active_icon.'"></span>'.
                 '</a>';
         }
@@ -370,7 +385,7 @@ class CustomCSSandJS_Admin {
                 h1 += '<a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action"><?php _e('Add CSS Code', 'custom-css-js'); ?></a>';
                 h1 += '<a href="post-new.php?post_type=custom-css-js&language=js" class="page-title-action"><?php _e('Add JS Code', 'custom-css-js'); ?></a>';
                 h1 += '<a href="post-new.php?post_type=custom-css-js&language=html" class="page-title-action"><?php _e('Add HTML Code', 'custom-css-js'); ?></a>';
-                $("#wpbody-content h1").html(h1); 
+                $("#wpbody-content h1").html(h1);
             });
 
         </script>
@@ -393,7 +408,7 @@ class CustomCSSandJS_Admin {
             'Edit JS Code' => __('Edit JS Code', 'custom-css-js'),
             'Edit HTML Code' => __('Edit HTML Code', 'custom-css-js'),
         );
-    
+
         if ( isset( $_GET['post'] ) ) {
             $action = 'Edit';
             $post_id = esc_attr($_GET['post']);
@@ -419,9 +434,9 @@ class CustomCSSandJS_Admin {
                 $("#wpbody-content h1").html('<?php echo $title; ?>');
                 $("#message.updated.notice").html('<p><?php _e('Code updated', 'custom-css-js'); ?></p>');
 
-                var from_top = -$("#normal-sortables").height(); 
+                var from_top = -$("#normal-sortables").height();
                 if ( from_top != 0 ) {
-                    $(".ccj_only_premium-first").css('margin-top', from_top.toString() + 'px' ); 
+                    $(".ccj_only_premium-first").css('margin-top', from_top.toString() + 'px' );
                 } else {
                     $(".ccj_only_premium-first").hide();
                 }
@@ -454,7 +469,7 @@ class CustomCSSandJS_Admin {
         $allowed = apply_filters( 'custom-css-js-meta-boxes', $allowed );
 
         foreach( $wp_meta_boxes['custom-css-js']['side'] as $_priority => $_boxes ) {
-            foreach( $_boxes as $_key => $_value ) { 
+            foreach( $_boxes as $_key => $_value ) {
             if ( ! in_array( $_key, $allowed ) ) {
                 unset( $wp_meta_boxes['custom-css-js']['side'][$_priority][$_key] );
             }
@@ -467,7 +482,7 @@ class CustomCSSandJS_Admin {
         $allowed = apply_filters( 'custom-css-js-meta-boxes-normal', $allowed );
 
         foreach( $wp_meta_boxes['custom-css-js']['normal'] as $_priority => $_boxes ) {
-            foreach( $_boxes as $_key => $_value ) { 
+            foreach( $_boxes as $_key => $_value ) {
             if ( ! in_array( $_key, $allowed ) ) {
                 unset( $wp_meta_boxes['custom-css-js']['normal'][$_priority][$_key] );
             }
@@ -504,17 +519,17 @@ class CustomCSSandJS_Admin {
             case 'js' :
                 if ( $new_post ) {
                     $post->post_content = __('/* Add your JavaScript code here.
-                     
+
 If you are using the jQuery library, then don\'t forget to wrap your code inside jQuery.ready() as follows:
 
 jQuery(document).ready(function( $ ){
-    // Your code in here 
+    // Your code in here
 });
 
 --
 
-If you want to link a JavaScript file that resides on another server (similar to 
-<script src="https://example.com/your-js-file.js"></script>), then please use 
+If you want to link a JavaScript file that resides on another server (similar to
+<script src="https://example.com/your-js-file.js"></script>), then please use
 the "Add HTML Code" page, as this is a HTML code that links a JavaScript file.
 
 End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
@@ -525,7 +540,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
                 break;
             case 'html' :
                 if ( $new_post ) {
-                    $post->post_content = __('<!-- Add HTML code to the header or the footer. 
+                    $post->post_content = __('<!-- Add HTML code to the header or the footer.
 
 For example, you can use the following code for loading the jQuery library from Google CDN:
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
@@ -552,7 +567,7 @@ or the following one for loading the Bootstrap library from MaxCDN:
             default :
                 if ( $new_post ) {
                     $post->post_content = __('/* Add your CSS code here.
-                     
+
 For example:
 .example {
     color: red;
@@ -567,7 +582,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
                 $code_mirror_before = '<style type="text/css">';
                 $code_mirror_after = '</style>';
 
-        } 
+        }
 
             ?>
               <form style="position: relative; margin-top: .5em;">
@@ -579,7 +594,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
                 <input type="hidden" id="update-post_<?php echo $post->ID ?>" value="<?php echo wp_create_nonce('update-post_'. $post->ID ); ?>" />
               </form>
     <?php
- 
+
     }
 
 
@@ -590,7 +605,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
     function custom_code_options_meta_box_callback( $post ) {
 
             $options = $this->get_options( $post->ID );
-            if ( ! isset($options['preprocessor'] ) ) 
+            if ( ! isset($options['preprocessor'] ) )
                 $options['preprocessor'] = 'none';
 
 
@@ -611,11 +626,11 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             <?php
 
             $output = '';
-            
+
             foreach( $meta as $_key => $a ) {
                 $close_div = false;
 
-                if ( ($_key == 'preprocessor' && $options['language'] == 'css') || 
+                if ( ($_key == 'preprocessor' && $options['language'] == 'css') ||
                     ($_key == 'linking' && $options['language'] == 'html') ||
                     $_key == 'priority' ||
                     $_key == 'minify' ) {
@@ -625,7 +640,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
 
                 // Don't show Pre-processors for JavaScript Codes
                 if ( $options['language'] == 'js' && $_key == 'preprocessor' ) {
-                    continue;   
+                    continue;
                 }
 
                 $output .= '<h3>' . $a['title'] . '</h3>' . PHP_EOL;
@@ -649,7 +664,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             </div>
 
             <div class="ccj_only_premium ccj_only_premium-right">
-                <div> 
+                <div>
                 <a href="https://www.silkypress.com/simple-custom-css-js-pro/?utm_source=wordpress&utm_campaign=ccj_free&utm_medium=banner" target="_blank"><?php _e('Available only in <br />Simple Custom CSS and JS Pro', 'custom-css-js'); ?></a>
                 </div>
             </div>
@@ -871,7 +886,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             'type'  => 'header',
             'linking'   => 'internal',
             'priority'  => 5,
-            'side'  => 'frontend', 
+            'side'  => 'frontend',
             'language' => 'css',
         );
 
@@ -879,7 +894,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             $defaults = array(
                 'type'  => 'header',
                 'linking'   => 'both',
-                'side'  => 'frontend', 
+                'side'  => 'frontend',
                 'language' => 'html',
                 'priority'  => 5,
             );
@@ -899,8 +914,8 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
 
         // Save the Custom Code in a file in `wp-content/uploads/custom-css-js`
         if ( $options['linking'] == 'internal' ) {
-                
-            $before = '<!-- start Simple Custom CSS and JS -->' . PHP_EOL; 
+
+            $before = '<!-- start Simple Custom CSS and JS -->' . PHP_EOL;
             $after = '<!-- end Simple Custom CSS and JS -->' . PHP_EOL;
             if ( $options['language'] == 'css' ) {
                 $before .= '<style type="text/css">' . PHP_EOL;
@@ -916,7 +931,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
 
         if ( $options['linking'] == 'external' ) {
             $before = '/******* Do not edit this file *******' . PHP_EOL .
-            'Simple Custom CSS and JS - by Silkypress.com' . PHP_EOL . 
+            'Simple Custom CSS and JS - by Silkypress.com' . PHP_EOL .
             'Saved: '.date('M d Y | H:i:s').' */' . PHP_EOL;
         }
 
@@ -924,7 +939,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             $file_name = $post_id . '.' . $options['language'];
             $file_content = $before . stripslashes($_POST['content']) . $after;
             @file_put_contents( CCJ_UPLOAD_DIR . '/' . $file_name , $file_content );
-        } 
+        }
 
 
         $this->build_search_tree();
@@ -945,7 +960,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             return false;
         }
 
-        $dir = CCJ_UPLOAD_DIR; 
+        $dir = CCJ_UPLOAD_DIR;
 
         // Create the dir if it doesn't exist
         if ( ! file_exists( $dir ) ) {
@@ -955,16 +970,16 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
         // Show a message if it couldn't create the dir
         if ( ! file_exists( $dir ) ) : ?>
              <div class="notice notice-error is-dismissible">
-             <p><?php printf(__('The %s directory could not be created', 'custom-css-js'), '<b>custom-css-js</b>'); ?></p> 
+             <p><?php printf(__('The %s directory could not be created', 'custom-css-js'), '<b>custom-css-js</b>'); ?></p>
              <p><?php _e('Please run the following commands in order to make the directory', 'custom-css-js'); ?>: <br /><strong>mkdir <?php echo $dir; ?>; </strong><br /><strong>chmod 777 <?php echo $dir; ?>;</strong></p>
             </div>
         <?php return; endif;
- 
+
 
         // Show a message if the dir is not writable
         if ( ! wp_is_writable( $dir ) ) : ?>
              <div class="notice notice-error is-dismissible">
-             <p><?php printf(__('The %s directory is not writable, therefore the CSS and JS files cannot be saved.', 'custom-css-js'), '<b>'.$dir.'</b>'); ?></p> 
+             <p><?php printf(__('The %s directory is not writable, therefore the CSS and JS files cannot be saved.', 'custom-css-js'), '<b>'.$dir.'</b>'); ?></p>
              <p><?php _e('Please run the following command to make the directory writable', 'custom-css-js'); ?>:<br /><strong>chmod 777 <?php echo $dir; ?> </strong></p>
             </div>
         <?php return; endif;
@@ -972,20 +987,20 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
 
         // Write a blank index.php
         if ( ! file_exists( $dir. '/index.php' ) ) {
-            $content = '<?php' . PHP_EOL . '// Silence is golden.'; 
+            $content = '<?php' . PHP_EOL . '// Silence is golden.';
             @file_put_contents( $dir. '/index.php', $content );
         }
     }
 
 
     /**
-     * Build a tree where you can quickly find the needed custom-css-js posts 
+     * Build a tree where you can quickly find the needed custom-css-js posts
      *
      * @return void
      */
     private function build_search_tree() {
 
-        // Retrieve all the custom-css-js codes 
+        // Retrieve all the custom-css-js codes
         $posts = query_posts( 'post_type=custom-css-js&post_status=publish&nopaging=true' );
 
         $tree = array();
@@ -995,18 +1010,18 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             }
 
             $options = $this->get_options( $_post->ID );
-            
+
             // Get the branch name, example: frontend-css-header-external
             $tree_branch = $options['side'] . '-' .$options['language'] . '-' . $options['type'] . '-' . $options['linking'];
 
             $filename = $_post->ID . '.' . $options['language'];
 
             if ( $options['linking'] == 'external' ) {
-                $filename .= '?v=' . rand(1, 10000); 
+                $filename .= '?v=' . rand(1, 10000);
             }
 
             // Add the code file to the tree branch
-            $tree[ $tree_branch ][] = $filename; 
+            $tree[ $tree_branch ][] = $filename;
 
         }
 
@@ -1080,7 +1095,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             foreach( $a['values'] as $__key => $__value ) {
                 $selected = ( isset($options[$_key]) && $options[$_key] == $__key) ? ' selected="selected"' : '';
                 $output .= '<option value="'.$__key.'"'.$selected.'>' . $__value . '</option>' . PHP_EOL;
-            } 
+            }
             $output .= '</select>' . PHP_EOL;
             $output .= '</div>' . PHP_EOL;
         }
@@ -1135,7 +1150,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
     public function post_submitbox_start() {
         global $post;
 
-        if ( ! is_object( $post ) ) return; 
+        if ( ! is_object( $post ) ) return;
 
         if ( 'custom-css-js' !== $post->post_type ) return;
 
@@ -1152,7 +1167,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             $action = __('Activate', 'custom-css-js');
         }
         ?>
-        <div id="activate-action"><span style="font-weight: bold;"><?php echo $text; ?></span> 
+        <div id="activate-action"><span style="font-weight: bold;"><?php echo $text; ?></span>
         (<a class="ccj_activate_deactivate" data-code-id="<?php echo $post->ID; ?>" href="<?php echo esc_url( $url ); ?>"><?php echo $action ?></a>)
         </div>
     <?php
