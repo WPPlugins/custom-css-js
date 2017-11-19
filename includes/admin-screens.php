@@ -118,7 +118,7 @@ class CustomCSSandJS_Admin {
         $cm = $a . '/codemirror';
         $v = CCJ_VERSION;
 
-        wp_register_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery'), $v, false );
+        wp_register_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery', 'jquery-ui-resizable'), $v, false );
         wp_localize_script( 'ccj_admin', 'CCJ', $this->cm_localize() );
         wp_enqueue_script( 'ccj_admin' );
         wp_enqueue_style( 'ccj_admin', $a . '/ccj_admin.css', array(), $v );
@@ -126,6 +126,7 @@ class CustomCSSandJS_Admin {
        
         // Only for the new/edit Code's page
         if ( $hook == 'post-new.php' || $hook == 'post.php' ) { 
+            wp_enqueue_style( 'jquery-ui', 'https://code.jquery.com/ui/1.12.0/themes/base/jquery-ui.css', array(), $v );
             wp_enqueue_script( 'ccj_codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
             wp_enqueue_style( 'ccj_codemirror', $cm . '/codemirror-compressed.css', array(), $v );
             wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );

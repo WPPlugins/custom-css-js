@@ -19,7 +19,32 @@ jQuery(document).ready( function($) {
             options['scrollbarStyle'] = "simple";
         }
 
+
+        var cm_width = $('#title').width() + 16;
+        var cm_height = 500;
+
         var editor = CodeMirror.fromTextArea(document.getElementById("content"), options);
+
+        editor.setSize(cm_width, cm_height);
+
+        $('.CodeMirror').resizable({
+            resize: function() {
+                editor.setSize($(this).width(), $(this).height());
+            } ,
+            maxWidth: cm_width,
+            minWidth: cm_width,
+            minHeight: 200
+            
+        });
+
+        $(window).resize(function () { 
+            var cm_width = $('#title').width() + 16;
+            var cm_height = $('.CodeMirror').height();
+            editor.setSize(cm_width, cm_height);
+        });
+
+
+
     }
 });
 

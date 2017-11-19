@@ -62,7 +62,6 @@
  */
 #content {
     width: 100%;
-    height: 352px;
     padding-left: 36px;
     border-top: 0;
     border-bottom: 0;
@@ -71,7 +70,6 @@
 #minor-publishing { display: none; }
 #post-body #normal-sortables { min-height: 0px; }
 .CodeMirror { 
-    height: 372px !important; 
     margin-top: 0px; 
     border: 1px solid #ddd; 
     border-bottom: none; 
