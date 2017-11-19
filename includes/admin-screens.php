@@ -114,7 +114,7 @@ class CustomCSSandJS_Admin {
         // Some handy variables
         $a = plugins_url( '/', $this->main->plugin_file ). 'assets';
         $cm = $a . '/codemirror';
-        $v = $this->main->version;
+        $v = CCJ_VERSION;
 
         wp_enqueue_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery'), $v, false );
         wp_enqueue_style( 'ccj_admin', $a . '/ccj_admin.css', array(), $v );
@@ -123,6 +123,8 @@ class CustomCSSandJS_Admin {
         if ( $hook == 'post-new.php' || $hook == 'post.php' ) { 
             wp_enqueue_script( 'codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
             wp_enqueue_style( 'codemirror', $cm . '/codemirror-compressed.css', array(), $v );
+            wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
+
         }
     }
 
@@ -305,6 +307,21 @@ class CustomCSSandJS_Admin {
             jQuery(window).ready(function($){
                 $("#wpbody-content h1").text('<?php echo $title; ?>');
                 $("#message.updated.notice").html('<p>Code updated</p>');
+
+                var from_top = -$("#normal-sortables").height(); 
+                if ( from_top != 0 ) {
+                    $(".ccj_only_premium-first").css('margin-top', from_top.toString() + 'px' ); 
+                } else {
+                    $(".ccj_only_premium-first").hide();
+                }
+
+                /*
+                $("#normal-sortables").mouseenter(function() {
+                    $(".ccj_only_premium-first div").css('display', 'block');
+                }).mouseleave(function() {
+                    $(".ccj_only_premium-first div").css('display', 'none');
+                });
+                */
             });
             /* ]]> */
         </script>
@@ -406,6 +423,8 @@ class CustomCSSandJS_Admin {
     function custom_code_options_meta_box_callback( $post ) {
 
             $options = $this->get_options( $post->ID );
+            if ( ! isset($options['preprocessor'] ) ) 
+                $options['preprocessor'] = 'none';
 
             $meta = $this->get_options_meta();
 
@@ -424,22 +443,30 @@ class CustomCSSandJS_Admin {
             
             foreach( $meta as $_key => $a ) {
 
+                if ( $_key == 'preprocessor' ) {
+                    $output .= '<div class="ccj_opaque">';
+                }
+
                 // Don't show Pre-processors for JavaScript Codes
                 if ( $options['language'] == 'js' && $_key == 'preprocessor' ) {
                     continue;   
                 }
+
 
                 $output .= '<h3>' . $a['title'] . '</h3>' . PHP_EOL;
                 $name = 'custom_code_' . $_key;
 
                 // Show radio type options
                 if ( $a['type'] === 'radio' ) {
-                    $selected = '';
                     $output .= '<div class="radio-group">' . PHP_EOL;
                     foreach( $a['values'] as $__key => $__value ) {
+                        $selected = '';
                         $id = $name . '-' . $__key;
                         $dashicons = isset($__value['dashicon'] ) ? 'dashicons-before dashicons-' . $__value['dashicon'] : '';
-                        $selected = ( $__key == $options[$_key] ) ? ' checked="checked" ' : '';
+                        if ( isset( $a['disabled'] ) && $a['disabled'] ) {
+                            $selected = ' disabled="disabled"';
+                        }
+                        $selected .= ( $__key == $options[$_key] ) ? ' checked="checked" ' : '';
                         $output .= '<input type="radio" '. $selected.'value="'.$__key.'" name="'.$name.'" id="'.$id.'">' . PHP_EOL;
                         $output .= '<label class="'.$dashicons.'" for="'.$id.'"> '.$__value['title'].'</label><br />' . PHP_EOL;
                     }
@@ -450,12 +477,19 @@ class CustomCSSandJS_Admin {
                 if ( $a['type'] == 'checkbox' ) {
                     $dashicons = isset($a['dashicon'] ) ? 'dashicons-before dashicons-' . $a['dashicon'] : '';
                     $selected = ( isset($options[$_key]) && $options[$_key] == '1') ? ' checked="checked" ' : '';
+                    if ( isset( $a['disabled'] ) && $a['disabled'] ) {
+                        $selected .= ' disabled="disabled"';
+                    }
                     $output .= '<div class="radio-group">' . PHP_EOL;
                     $output .= '<input type="checkbox" '.$selected.' value="1" name="'.$name.'" id="'.$name.'">' . PHP_EOL;
                     $output .= '<label class="'.$dashicons.'" for="'.$name.'"> '.$a['title'].'</label>';
                     $output .= '</div>' . PHP_EOL;
                 }
                 
+                if ( $_key == 'minify' ) {
+                    $output .= '</div>';
+                }
+
             }
 
             echo $output;
@@ -465,6 +499,14 @@ class CustomCSSandJS_Admin {
             <input type="hidden" name="custom_code_language" value="<?php echo $options['language']; ?>" />
 
             <div style="clear: both;"></div>
+
+            </div>
+
+            <div class="ccj_only_premium ccj_only_premium-right">
+                <div> 
+                    <a href="http://www.silkypress.com/simple-custom-css-js-pro/">Only available in Premium version</a>
+                </div>
+            </div>
 
 
             <?php
@@ -521,6 +563,31 @@ class CustomCSSandJS_Admin {
                     ),
                 ),
             ),
+            'preprocessor' => array(
+                'title' => 'CSS Preprocessor',
+                'type' => 'radio',
+                'default' => 'none',
+                'values' => array(
+                    'none' => array(
+                        'title' => 'None',
+                    ),
+                    'less' => array(
+                        'title' => 'Less',
+                    ),
+                    'sass' => array(
+                        'title' => 'SASS (only SCSS syntax)',
+                    ),
+                ),
+                'disabled' => true,
+            ),
+            'minify' => array(
+                'title' => 'Minify the code',
+                'type' => 'checkbox',
+                'default' => false,
+                'dashicon' => 'editor-contract',
+                'disabled' => true,
+            ),
+
         );
 
         return $options;
@@ -531,7 +598,6 @@ class CustomCSSandJS_Admin {
      */
     function options_save_meta_box_data( $post_id ) {
 
-        
         // The usual checks
         if ( ! isset( $_POST['custom-css-js_meta_box_nonce'] ) ) {
             return;
