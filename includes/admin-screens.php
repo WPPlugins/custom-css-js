@@ -49,10 +49,10 @@ class CustomCSSandJS_Admin {
         add_action( 'save_post', array( $this, 'options_save_meta_box_data' ) );
         add_action( 'trashed_post', array( $this, 'trash_post') );
         add_action( 'untrashed_post', array( $this, 'trash_post') );
+        add_action( 'wp_loaded', array( $this, 'compatibility_shortcoder' ) );
 
         $this->main = CustomCSSandJS();
     }
-
 
     /**
      * Add submenu pages
@@ -265,7 +265,8 @@ class CustomCSSandJS_Admin {
     
         if ( isset( $_GET['post'] ) ) {
             $action = 'Edit';
-            $language = $this->get_options( $_GET['post'] )['language'];
+            $language = $this->get_options( $_GET['post'] );
+            $language = $language['language'];
         } else {
             $action = 'Add';
             $language = isset( $_GET['language'] ) ? $_GET['language'] : 'css';
@@ -306,7 +307,8 @@ class CustomCSSandJS_Admin {
         } else {
             $new_post = false;
             if ( ! isset( $_GET['post'] ) ) $_GET['post'] = $post->id;
-            $language = $this->get_options( $_GET['post'] )['language'];
+            $language = $this->get_options( $_GET['post'] );
+            $language = $language['language'];
         }
 
         switch ( $language ) {
@@ -607,6 +609,21 @@ class CustomCSSandJS_Admin {
     function trash_post( $post_id ) {
         $this->build_search_tree( );
     }
+
+
+    /**
+     * Compatibility with `shortcoder` plugin
+     */
+    function compatibility_shortcoder() {
+        ob_start( array( $this, 'compatibility_shortcoder_html' ) );
+    }
+    function compatibility_shortcoder_html( $html ) {
+        if ( strpos( $html, 'QTags.addButton' ) === false ) return $html;
+        if ( strpos( $html, 'codemirror/codemirror-compressed.js' ) === false ) return $html;
+
+        return str_replace( 'QTags.addButton', '// QTags.addButton', $html );
+    }
+
 
 }
 
