@@ -5,8 +5,8 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=diana
 Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
-Tested up to: 4.4.2
-Stable tag: 2.0 
+Tested up to: 4.5
+Stable tag: 2.1 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,6 +111,13 @@ PHP >= 5.3
 3. Add/Edit CSS
 
 == Changelog ==
+
+= 2.1 =
+* 04/24/2016
+* Fix: on multisite installs have to create the custom-css-js folder in the upload dir for each site
+* Fix: the `deactivate code` star wasn't working when first time clicked
+* Fix: In the add/edit Code page filter which meta boxes are allowed
+* Fix: If the custom-css-js folder is not created of is not writable, issue an admin notice.
 
 = 2.0 =
 * 04/11/2016
