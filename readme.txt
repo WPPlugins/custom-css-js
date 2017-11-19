@@ -5,8 +5,8 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=diana
 Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
-Tested up to: 4.4
-Stable tag: 1.3
+Tested up to: 4.4.2
+Stable tag: 1.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -112,6 +112,16 @@ PHP >= 5.3
 
 == Changelog ==
 
+= 1.4 =
+* 04/01/2016
+* Tweak: Do not enqueue scripts unless we are editing the a custom-css-js type post.
+* Fix: The register_activation_hook was throwing a notice
+* Fix: add window.onload when initializing the CodeMirror editor
+* Tweak: Differentiated the option names for "Where on page" and "Where in site"
+* Fix: set the correct language modes to CodeMirror object
+* Tweak: remove the `slug` metabox
+* Tweak: use the compressed version of CodeMirror
+
 = 1.3 =
 * 27/12/2015
 * Tweak: changed the submenus to "Add Custom CSS" and "Add Custom JS" instead of "New Custom Code"
@@ -121,11 +131,11 @@ PHP >= 5.3
 
 = 1.2 =
 * 14/12/2015
-* Fix: when a code was sent into Trash it wasn still shown on the website
+* Fix: when a code was sent into Trash it still wasn't shown on the website
 
 = 1.1 =
 * 10/12/2015
-* Tweak: for external files use wp_head and wp_footer instead of wp_enqueue_style. Otherwise the css and js is inserted before all the other scripts and are overwritten.
+* Tweak: for external files use wp_head and wp_footer instead of wp_enqueue_style. Otherwise the CSS and JS is inserted before all the other scripts and are overwritten.
 * Tweak: Save all the codes in files in order to save on database queries
 * Tweak: Rewrite the readme.txt in the form of FAQ for better explanations
 

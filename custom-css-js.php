@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 1.3
+ * Version: 1.4
  * Author: Diana Burduja
  * Author URI: http://www.silkypress.com/
  * License: GPL2
@@ -21,7 +21,7 @@ if ( ! class_exists( 'CustomCSSandJS' ) ) :
  * @class CustomCSSandJS 
  */
 final class CustomCSSandJS {
-    public $version = '1.1';
+    public $version = '1.4';
     public $plugins_url = '';
     public $plugin_dir_path = '';
     public $plugin_file = __FILE__;
@@ -68,8 +68,9 @@ final class CustomCSSandJS {
         add_action( 'init', array( $this, 'register_post_type' ) );
         $this->plugins_url = plugins_url( '/', __FILE__ );
         $this->plugin_dir_path = plugin_dir_path( __FILE__ );
-        $this->upload_dir = wp_upload_dir()['basedir'] . '/custom-css-js';
-        $this->upload_url = wp_upload_dir()['baseurl'] . '/custom-css-js';
+        $wp_upload_dir = wp_upload_dir();
+        $this->upload_dir = $wp_upload_dir['basedir'] . '/custom-css-js';
+        $this->upload_url = $wp_upload_dir['baseurl'] . '/custom-css-js';
          if ( is_admin() ) {
             include_once( 'includes/admin-screens.php' );
          }
@@ -262,7 +263,8 @@ function custom_css_js_uninstall() {
 
     delete_option( 'custom-css-js-tree' );
 
-    $upload_dir = wp_upload_dir()['basedir'] . '/custom-css-js';
+    $wp_upload_dir = wp_upload_dir();
+    $upload_dir = $wp_upload_dir['basedir'] . '/custom-css-js';
     @array_map( 'unlink', $upload_dir . '/*' ); 
     @unlink( $upload_dir ); 
 
@@ -284,13 +286,14 @@ register_uninstall_hook( __FILE__, 'custom_css_js_uninstall' );
  * Create the upload directory on install
 */
 function custom_css_js_install() {
-    $upload_dir = wp_upload_dir()['basedir'] . '/custom-css-js'; 
+    $wp_upload_dir = wp_upload_dir();
+    $upload_dir = $wp_upload_dir['basedir'] . '/custom-css-js'; 
     wp_mkdir_p( $upload_dir );
 
     // Top level blank index.php
-    if ( ! file_exists( $upload_path . '/index.php' ) && wp_is_writable( $upload_path ) ) {
+    if ( ! file_exists( $upload_dir . '/index.php' ) && wp_is_writable( $upload_dir ) ) {
         $content = '<?php' . PHP_EOL . '// Silence is golden.'; 
-        @file_put_contents( $upload_path . '/index.php', $content );
+        @file_put_contents( $upload_dir . '/index.php', $content );
     }
 }
 register_activation_hook( __FILE__, 'custom_css_js_install' );

@@ -76,34 +76,27 @@ class CustomCSSandJS_Admin {
         if ( $hook != 'post-new.php' && $hook != 'post.php' ) 
             return false;
 
+        $screen = get_current_screen();
+
+        if ( $screen->post_type != 'custom-css-js' )
+            return false;
+
         $cm = plugins_url( '/', $this->main->plugin_file ). 'assets/codemirror/';
-        $version = '1.0';
+        $version = $this->main->version;
 
-        wp_register_script( 'codemirror', $cm . 'lib/codemirror.js', array( 'jquery' ), $version, false);
-        wp_register_script( 'mode_js', $cm . 'mode/javascript/javascript.js', array( 'codemirror' ), $version, false);
-        wp_register_script( 'mode_css', $cm . 'mode/css/css.js', array( 'codemirror' ), $version, false);
-        wp_register_script( 'mode_html', $cm . 'mode/htmlmixed/htmlmixed.js', array( 'codemirror' ), $version, false);
-        wp_register_script( 'addon_matchbrackets', $cm . 'addon/edit/matchbrackets.js', array( 'codemirror' ), $version, false );
-
-        wp_enqueue_script( 'codemirror' );
-        wp_enqueue_script( 'mode_js' );
-        wp_enqueue_script( 'mode_css' );
-        wp_enqueue_script( 'mode_html' );
-        wp_enqueue_script( 'addon_matchbrackets' );
+        wp_enqueue_script( 'codemirror', $cm . 'codemirror-compressed.js', array('jquery'), $version, false );
 
 
+        wp_enqueue_style( 'codemirror', $cm . 'codemirror-compressed.css' , array(), $version );
+        //wp_enqueue_style( 'codemirror_theme', $cm . 'theme/3024-night.css' , array(), $version );
 
-        wp_register_style( 'codemirror', $cm . 'lib/codemirror.css' , array(), $version );
-        //wp_register_style( 'codemirror_theme', $cm . 'theme/3024-night.css' , array(), $version );
 
-
-        wp_enqueue_style( 'codemirror' );
-        wp_enqueue_style( 'codemirror_theme' );
     }
 
     public function add_meta_boxes() {
         add_meta_box('custom-code-options', __('Options'), array( $this, 'custom_code_options_meta_box_callback'), 'custom-css-js', 'side', 'low');
         
+        remove_meta_box( 'slugdiv', 'custom-css-js', 'normal' );
     }
 
 
@@ -137,8 +130,9 @@ class CustomCSSandJS_Admin {
             return false;
         }
 
+        wp_deregister_script( 'autosave' );
+
         if ( $current_screen->base == 'edit' ) { 
-            wp_deregister_script( 'autosave' );
             add_action( 'admin_head', array( $this, 'current_screen_edit' ) );
         }
 
@@ -320,7 +314,7 @@ class CustomCSSandJS_Admin {
                 if ( $new_post ) {
                     $post->post_content = '/* Your code goes here */ ' . PHP_EOL . PHP_EOL;
                 }
-                $code_mirror_mode = 'javascript';
+                $code_mirror_mode = 'text/javascript';
                 $code_mirror_before = '<script type="text/javascript">';
                 $code_mirror_after = '</script>';
                 break;
@@ -328,7 +322,7 @@ class CustomCSSandJS_Admin {
                 if ( $new_post ) {
                     $post->post_content = '/* The following will be executed as if it were written in functions.php. */' . PHP_EOL . PHP_EOL;
                 }
-                $code_mirror_mode = 'php';
+                $code_mirror_mode = 'text/php';
                 $code_mirror_before = '<?php';
                 $code_mirror_after = '?>';
 
@@ -339,7 +333,7 @@ class CustomCSSandJS_Admin {
                     $post->post_content .= "\t" . 'color: #eee;' . PHP_EOL;
                     $post->post_content .= '}' . PHP_EOL . PHP_EOL;
                 }
-                $code_mirror_mode = 'css';
+                $code_mirror_mode = 'text/css';
                 $code_mirror_before = '<style type="text/css">';
                 $code_mirror_after = '</style>';
 
@@ -396,11 +390,13 @@ class CustomCSSandJS_Admin {
                 <div class="CodeMirrorAfter"><div><?php echo htmlentities( $code_mirror_after );?></div></div>
               </form>
               <script>
-                var editor = CodeMirror.fromTextArea(document.getElementById("custom-code"), {
-                    lineNumbers: true,
-                    mode: "<?php echo $code_mirror_mode; ?>",
-                    matchBrackets: true
-                });
+                window.onload = function() {
+                    var editor = CodeMirror.fromTextArea(document.getElementById("custom-code"), {
+                        lineNumbers: true,
+                        mode: "<?php echo $code_mirror_mode; ?>",
+                        matchBrackets: true
+                    });
+                }
               </script>
             <?php
  
@@ -465,7 +461,7 @@ class CustomCSSandJS_Admin {
             </div>
 
 
-            <h3>Where</h3>
+            <h3>Where on page</h3>
              <div class="radio-group">
              <input type="radio" <?php echo $selected['header']; ?>value="header" name="custom_code_type" id="custom_code_type-header"><label class="dashicons-before dashicons-arrow-up-alt2" for="custom_code_type-header"> Header</label><br />
              <input type="radio" <?php echo $selected['footer']; ?>value="footer" name="custom_code_type" id="custom_code_type-footer"><label class="dashicons-before dashicons-arrow-down-alt2" for="custom_code_type-footer"> Footer</label><br />
@@ -495,7 +491,7 @@ class CustomCSSandJS_Admin {
 
 
 
-            <h3>Where</h3>
+            <h3>Where in site</h3>
             <div class="radio-group">
             <input type="radio" <?php echo $selected['frontend']; ?>value="frontend" name="custom_code_side" id="custom_code_side-frontend"><label class="dashicons-before dashicons-tagcloud" for="custom_code_side-frontend"> In Frontend</label><br />
             <input type="radio" <?php echo $selected['admin']; ?>value="admin" name="custom_code_side" id="custom_code_side-admin"><label class="dashicons-before dashicons-id" for="custom_code_side-admin"> In Admin</label><br />
