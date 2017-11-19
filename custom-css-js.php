@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 1.2
+ * Version: 1.3
  * Author: Diana Burduja
  * Author URI: http://www.silkypress.com/
  * License: GPL2
@@ -93,15 +93,13 @@ final class CustomCSSandJS {
             switch( $_key ) {
                 case 'admin-css-header-external' :
                 case 'admin-js-header-external' :
-                case 'admin-css-footer-external' :
-                case 'admin-js-footer-external' :
-                    $action = 'admin_enqueue_scripts';
-                    break;
-
                 case 'admin-css-header-internal' :
                 case 'admin-js-header-internal' :
                     $action = 'admin_head';
                     break;
+
+                case 'admin-css-footer-external' :
+                case 'admin-js-footer-external' :
                 case 'admin-css-footer-internal' :
                 case 'admin-js-footer-internal' :
                     $action = 'admin_footer';

@@ -38,6 +38,7 @@ class CustomCSSandJS_Admin {
      * Constructor
      */
     public function __construct() {
+        add_action( 'admin_menu', array( $this, 'admin_menu' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
         add_action( 'current_screen', array( $this, 'current_screen' ) );
         add_action( 'admin_notices', array( $this, 'add_new_buttons' ) );
@@ -50,6 +51,21 @@ class CustomCSSandJS_Admin {
         add_action( 'untrashed_post', array( $this, 'trash_post') );
 
         $this->main = CustomCSSandJS();
+    }
+
+
+    /**
+     * Add submenu pages
+     */
+    function admin_menu() {
+        $menu_slug = 'edit.php?post_type=custom-css-js';
+        $submenu_slug = 'post-new.php?post_type=custom-css-js';
+
+        add_submenu_page( $menu_slug, __('Add Custom CSS'), __('Add Custom CSS'), 'manage_options', $submenu_slug .'&language=css');
+
+        add_submenu_page( $menu_slug, __('Add Custom JS'), __('Add Custom JS'), 'manage_options', $submenu_slug . '&language=js');
+
+        remove_submenu_page( $menu_slug, $submenu_slug);
     }
 
 
@@ -122,6 +138,7 @@ class CustomCSSandJS_Admin {
         }
 
         if ( $current_screen->base == 'edit' ) { 
+            wp_deregister_script( 'autosave' );
             add_action( 'admin_head', array( $this, 'current_screen_edit' ) );
         }
 
@@ -304,7 +321,7 @@ class CustomCSSandJS_Admin {
                     $post->post_content = '/* Your code goes here */ ' . PHP_EOL . PHP_EOL;
                 }
                 $code_mirror_mode = 'javascript';
-                $code_mirror_before = '<script type=\"text/javascript\">';
+                $code_mirror_before = '<script type="text/javascript">';
                 $code_mirror_after = '</script>';
                 break;
             case 'php' :
@@ -323,7 +340,7 @@ class CustomCSSandJS_Admin {
                     $post->post_content .= '}' . PHP_EOL . PHP_EOL;
                 }
                 $code_mirror_mode = 'css';
-                $code_mirror_before = '<style type=\"text/css\">';
+                $code_mirror_before = '<style type="text/css">';
                 $code_mirror_after = '</style>';
 
         } 
@@ -334,22 +351,28 @@ class CustomCSSandJS_Admin {
             #minor-publishing { display: none; }
             #post-body #normal-sortables { min-height: 0px; }
             .CodeMirror { 
-                height: 405px; 
-                margin-top: 15px; 
+                height: 384px; 
+                margin-top: 0px; 
                 border: 1px solid #ddd; 
-                box-shadow: inset 0 1px 2px rgba(0,0,0,.07); 
                 border-bottom: none; 
+                border-top: none;
             }
             .CodeMirror pre { padding-left: 7px; line-height: 1.25; }
-            .CodeMirror:before {
-                content: "<?php echo $code_mirror_before; ?>";
-                width: 50%;
-                display: block;
-                padding: 3px 6px;
+
+            .CodeMirrorBefore {
+                margin-top: 15px;
+                border: 1px solid #ddd;
+                border-bottom: none;
+                background-color: #f7f7f7;
+            }
+            .CodeMirrorBefore div {
                 color: #8F8F8F;
                 margin-left: 29px;
                 border-left: 1px solid #ddd;
+                padding: 3px 8px;
+                background-color: #fff;
             }
+
             .CodeMirrorAfter {
                 border: 1px solid #ddd;
                 border-top: none;
@@ -365,9 +388,10 @@ class CustomCSSandJS_Admin {
             .cm-s-default .cm-atom { color: #549d18; }
             .cm-s-default .cm-property { color: #b62625; }
             .cm-s-default .cm-qualifier, .cm-s-default .cm-tag { color: #4731E4; }
-
             </style>
               <form style="position: relative; margin-top: .5em;">
+
+                <div class="CodeMirrorBefore"><div><?php echo htmlentities( $code_mirror_before );?></div></div>
                 <textarea id="custom-code" name="content"><?php echo $post->post_content; ?></textarea>
                 <div class="CodeMirrorAfter"><div><?php echo htmlentities( $code_mirror_after );?></div></div>
               </form>
@@ -530,7 +554,7 @@ class CustomCSSandJS_Admin {
                 
             $before = '<!-- start Simple Custom CSS and JS -->' . PHP_EOL; 
             $after = '<!-- end Simple Custom CSS and JS -->' . PHP_EOL;
-            if ( $options['language'] = 'css' ) {
+            if ( $options['language'] == 'css' ) {
                 $before .= '<style type="text/css">' . PHP_EOL;
                 $after = '</style>' . PHP_EOL . $after;
             }
