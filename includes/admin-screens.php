@@ -612,7 +612,7 @@ End of comment */ ' . PHP_EOL . PHP_EOL;
 
             <div class="ccj_only_premium ccj_only_premium-right">
                 <div> 
-                    <a href="https://www.silkypress.com/simple-custom-css-js-pro/" target="_blank">Only available in Premium version</a>
+                    <a href="https://www.silkypress.com/simple-custom-css-js-pro/?utm_source=wordpress&utm_campaign=ccj_free&utm_medium=banner" target="_blank">Only available in Premium version</a>
                 </div>
             </div>
 

@@ -1,5 +1,7 @@
 jQuery(document).ready( function($) { 
 
+    $('.page-title-action').hide();
+
     // Initialize the CodeMirror editor
     if ( $('#content').length > 0 ) {
         var content_mode = $("#content").attr('mode');

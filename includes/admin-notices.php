@@ -108,9 +108,9 @@ class CustomCSSandJS_Notices {
 
 
         if ( $notice == '12_days' ) {
-            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-offer/';
+            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-offer/?utm_source=wordpress&utm_campaign=ccj_free&utm_medium=banner';
         } else {
-            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-special-offer/?a=' . $this->convert_numbers_letters( $this->activation_time );
+            $link = 'https://www.silkypress.com/simple-custom-css-js-pro-special-offer/?a=' . $this->convert_numbers_letters( $this->activation_time ) . '&utm_source=wordpress&utm_campaign=ccj_free&utm_medium=banner';
         }
 
         $lower_part = sprintf( '<div style="margin-top: 7px;"><a href="%s" target="_blank">%s</a> | <a href="#" class="dismiss_notice"  target="_parent">%s</a></div>', $link, 'Get ' . $product_name, 'Dismiss this notice' ); 
