@@ -95,6 +95,9 @@ class CustomCSSandJS_Admin {
         $title = __('Add Custom JS');
         add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug . '&language=js');
 
+        $title = __('Add Custom HTML');
+        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug . '&language=html');
+
         remove_submenu_page( $menu_slug, $submenu_slug);
     }
 
@@ -128,6 +131,14 @@ class CustomCSSandJS_Admin {
             wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
             wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('ccj_codemirror'), $v, false );
             wp_enqueue_style( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
+
+            // Add the language modes
+            $cmm = $cm . '/mode/';
+            wp_enqueue_script('cm-xml', $cmm . 'xml/xml.js',               array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-js', $cmm . 'javascript/javascript.js',  array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-css', $cmm . 'css/css.js',               array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-htmlmixed', $cmm . 'htmlmixed/htmlmixed.js', array('ccj_codemirror'), $v, false);
+
         }
     }
 
@@ -225,6 +236,7 @@ class CustomCSSandJS_Admin {
     <div class="updated buttons">
         <a href="post-new.php?post_type=custom-css-js&language=css" class="custom-btn custom-css-btn">Add CSS code</a>
         <a href="post-new.php?post_type=custom-css-js&language=js" class="custom-btn custom-js-btn">Add JS code</a>
+        <a href="post-new.php?post_type=custom-css-js&language=html" class="custom-btn custom-js-btn">Add HTML code</a>
         <!-- a href="post-new.php?post_type=custom-css-js&language=php" class="custom-btn custom-php-btn">Add PHP code</a -->
     </div>
 <?php
@@ -339,6 +351,7 @@ class CustomCSSandJS_Admin {
                 var h1 = 'Custom Code ';
                 h1 += '<a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action">Add CSS Code</a>';
                 h1 += '<a href="post-new.php?post_type=custom-css-js&language=js" class="page-title-action">Add JS Code</a>';
+                h1 += '<a href="post-new.php?post_type=custom-css-js&language=html" class="page-title-action">Add HTML Code</a>';
                 $("#wpbody-content h1").html(h1); 
             });
 
@@ -369,6 +382,7 @@ class CustomCSSandJS_Admin {
         if ( $action == 'Edit' ) {
             $title .= ' <a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action">Add CSS Code</a> ';
             $title .= '<a href="post-new.php?post_type=custom-css-js&language=js" class="page-title-action">Add JS Code</a>';
+            $title .= '<a href="post-new.php?post_type=custom-css-js&language=html" class="page-title-action">Add HTML Code</a>';
         }
 
         ?>
@@ -445,12 +459,37 @@ class CustomCSSandJS_Admin {
         switch ( $language ) {
             case 'js' :
                 if ( $new_post ) {
-                    $post->post_content = '/* Your code goes here */ ' . PHP_EOL . PHP_EOL;
+                    $post->post_content = '/* Add your JavaScript code here.
+                     
+If you are using the jQuery library, then don\'t forget to wrap your code inside jQuery.ready() as follows:
+
+jQuery(document).ready(function( $ ){
+    // Your code in here 
+});
+
+End of comment */ ' . PHP_EOL . PHP_EOL;
                 }
                 $code_mirror_mode = 'text/javascript';
                 $code_mirror_before = '<script type="text/javascript">';
                 $code_mirror_after = '</script>';
                 break;
+            case 'html' :
+                if ( $new_post ) {
+                    $post->post_content = '<!-- Add HTML code to the header or the footer. 
+
+For example, you can use the following code for loading the jQuery library from Google CDN:
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+
+or the following one for loading the Bootstrap library from MaxCDN:
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+
+-- End of the comment --> ' . PHP_EOL . PHP_EOL;
+                }
+                $code_mirror_mode = 'html';
+                $code_mirror_before = '';
+                $code_mirror_after = '';
+                break;
+
             case 'php' :
                 if ( $new_post ) {
                     $post->post_content = '/* The following will be executed as if it were written in functions.php. */' . PHP_EOL . PHP_EOL;
@@ -462,9 +501,17 @@ class CustomCSSandJS_Admin {
                 break;
             default :
                 if ( $new_post ) {
-                    $post->post_content .= '.example {' . PHP_EOL;
-                    $post->post_content .= "\t" . 'color: #eee;' . PHP_EOL;
-                    $post->post_content .= '}' . PHP_EOL . PHP_EOL;
+                    $post->post_content = '/* Add your CSS code here.
+                     
+For example:
+.example {
+    color: red;
+}
+
+For brushing up on your CSS knowledge, check out http://www.w3schools.com/css/css_syntax.asp
+
+End of comment */ ' . PHP_EOL . PHP_EOL;
+
                 }
                 $code_mirror_mode = 'text/css';
                 $code_mirror_before = '<style type="text/css">';
@@ -476,7 +523,7 @@ class CustomCSSandJS_Admin {
               <form style="position: relative; margin-top: .5em;">
 
                 <div class="code-mirror-before"><div><?php echo htmlentities( $code_mirror_before );?></div></div>
-                <textarea class="wp-editor-area" id="content" mode="<?php echo htmlentities($code_mirror_mode); ?>" name="content"><?php echo $post->post_content; ?></textarea>
+                <textarea class="wp-editor-area" id="content" mode="<?php echo htmlentities($code_mirror_mode); ?>" name="content"><?php echo htmlentities($post->post_content); ?></textarea>
                 <div class="code-mirror-after"><div><?php echo htmlentities( $code_mirror_after );?></div></div>
 
                 <input type="hidden" id="update-post_<?php echo $post->ID ?>" value="<?php echo wp_create_nonce('update-post_'. $post->ID ); ?>" />
@@ -496,10 +543,14 @@ class CustomCSSandJS_Admin {
             if ( ! isset($options['preprocessor'] ) ) 
                 $options['preprocessor'] = 'none';
 
-            $meta = $this->get_options_meta();
 
             if ( isset( $_GET['language'] ) ) {
                 $options['language'] = $_GET['language'];
+            }
+
+            $meta = $this->get_options_meta();
+            if ( $options['language'] == 'html' ) {
+                $meta = $this->get_options_meta_html();
             }
 
 
@@ -512,8 +563,14 @@ class CustomCSSandJS_Admin {
             $output = '';
             
             foreach( $meta as $_key => $a ) {
+                $close_div = false;
 
                 if ( $_key == 'preprocessor' ) {
+                    $output .= '<div class="ccj_opaque">';
+                }
+
+                if ( $_key == 'linking' && $options['language'] == 'html' ) {
+                    $close_div = true;
                     $output .= '<div class="ccj_opaque">';
                 }
 
@@ -522,41 +579,11 @@ class CustomCSSandJS_Admin {
                     continue;   
                 }
 
-
                 $output .= '<h3>' . $a['title'] . '</h3>' . PHP_EOL;
-                $name = 'custom_code_' . $_key;
 
-                // Show radio type options
-                if ( $a['type'] === 'radio' ) {
-                    $output .= '<div class="radio-group">' . PHP_EOL;
-                    foreach( $a['values'] as $__key => $__value ) {
-                        $selected = '';
-                        $id = $name . '-' . $__key;
-                        $dashicons = isset($__value['dashicon'] ) ? 'dashicons-before dashicons-' . $__value['dashicon'] : '';
-                        if ( isset( $a['disabled'] ) && $a['disabled'] ) {
-                            $selected = ' disabled="disabled"';
-                        }
-                        $selected .= ( $__key == $options[$_key] ) ? ' checked="checked" ' : '';
-                        $output .= '<input type="radio" '. $selected.'value="'.$__key.'" name="'.$name.'" id="'.$id.'">' . PHP_EOL;
-                        $output .= '<label class="'.$dashicons.'" for="'.$id.'"> '.$__value['title'].'</label><br />' . PHP_EOL;
-                    }
-                    $output .= '</div>' . PHP_EOL;
-                }
+                $output .= $this->render_input( $_key, $a, $options );
 
-                // Show checkbox type options
-                if ( $a['type'] == 'checkbox' ) {
-                    $dashicons = isset($a['dashicon'] ) ? 'dashicons-before dashicons-' . $a['dashicon'] : '';
-                    $selected = ( isset($options[$_key]) && $options[$_key] == '1') ? ' checked="checked" ' : '';
-                    if ( isset( $a['disabled'] ) && $a['disabled'] ) {
-                        $selected .= ' disabled="disabled"';
-                    }
-                    $output .= '<div class="radio-group">' . PHP_EOL;
-                    $output .= '<input type="checkbox" '.$selected.' value="1" name="'.$name.'" id="'.$name.'">' . PHP_EOL;
-                    $output .= '<label class="'.$dashicons.'" for="'.$name.'"> '.$a['title'].'</label>';
-                    $output .= '</div>' . PHP_EOL;
-                }
-                
-                if ( $_key == 'minify' ) {
+                if ( $close_div ) {
                     $output .= '</div>';
                 }
 
@@ -663,6 +690,69 @@ class CustomCSSandJS_Admin {
         return $options;
     }
 
+
+    /**
+     * Get an array with all the information for building the code's options
+     */
+    function get_options_meta_html() {
+        $options = array(
+            'type' => array(
+                'title' => 'Where on page',
+                'type' => 'radio',
+                'default' => 'header',
+                'values' => array(
+                    'header' => array(
+                        'title' => 'Header',
+                        'dashicon' => 'arrow-up-alt2',
+                    ),
+                    'footer' => array(
+                        'title' => 'Footer',
+                        'dashicon' => 'arrow-down-alt2',
+                    ),
+                ),
+            ),
+            'side' => array(
+                'title' => 'Where in site',
+                'type' => 'radio',
+                'default' => 'frontend',
+                'values' => array(
+                    'frontend' => array(
+                        'title' => 'In Frontend',
+                        'dashicon' => 'tagcloud',
+                    ),
+                    'admin' => array(
+                        'title' => 'In Admin',
+                        'dashicon' => 'id',
+                    ),
+                ),
+            ),
+            'linking' => array(
+                'title' => 'On which device',
+                'type' => 'radio',
+                'default' => 'both',
+                'dashicon' => '',
+                'values' => array(
+                    'desktop' => array(
+                        'title' => 'Desktop',
+                        'dashicon' => 'desktop',
+                    ),
+                    'mobile' => array(
+                        'title' => 'Mobile',
+                        'dashicon' => 'smartphone',
+                    ),
+                    'both' => array(
+                        'title' => 'Both',
+                        'dashicon' => 'tablet',
+                    ),
+                ),
+                'disabled' => true,
+            ),
+        );
+
+        return $options;
+    }
+
+
     /**
      * Save the post and the metadata
      */
@@ -694,11 +784,26 @@ class CustomCSSandJS_Admin {
             'language' => 'css',
         );
 
+        if ( $_POST['custom_code_language'] == 'html' ) {
+            $defaults = array(
+                'type'  => 'header',
+                'linking'   => 'both',
+                'side'  => 'frontend', 
+                'language' => 'html',
+                'priority'  => 5,
+            );
+        }
+
         foreach( $defaults as $_field => $_default ) {
             $options[ $_field ] = isset( $_POST['custom_code_'.$_field] ) ? $_POST['custom_code_'.$_field] : $_default;
         }
 
         update_post_meta( $post_id, 'options', $options );
+
+        if ( $options['language'] == 'html' ) {
+            $this->build_search_tree();
+            return;
+        }
 
 
         // Save the Custom Code in a file in `wp-content/uploads/custom-css-js`
@@ -837,6 +942,51 @@ class CustomCSSandJS_Admin {
         if ( strpos( $html, 'codemirror/codemirror-compressed.js' ) === false ) return $html;
 
         return str_replace( 'QTags.addButton', '// QTags.addButton', $html );
+    }
+
+    /**
+     * Render the checkboxes, radios, selects and inputs
+     */
+    function render_input( $_key, $a, $options ) {
+        $name = 'custom_code_' . $_key;
+        $output = '';
+
+        // Show radio type options
+        if ( $a['type'] === 'radio' ) {
+            $output .= '<div class="radio-group">' . PHP_EOL;
+            foreach( $a['values'] as $__key => $__value ) {
+                $selected = '';
+                $id = $name . '-' . $__key;
+                $dashicons = isset($__value['dashicon'] ) ? 'dashicons-before dashicons-' . $__value['dashicon'] : '';
+                if ( isset( $a['disabled'] ) && $a['disabled'] ) {
+                    $selected = ' disabled="disabled"';
+                }
+                $selected .= ( $__key == $options[$_key] ) ? ' checked="checked" ' : '';
+                $output .= '<input type="radio" '. $selected.'value="'.$__key.'" name="'.$name.'" id="'.$id.'">' . PHP_EOL;
+                $output .= '<label class="'.$dashicons.'" for="'.$id.'"> '.$__value['title'].'</label><br />' . PHP_EOL;
+            }
+            $output .= '</div>' . PHP_EOL;
+        }
+
+        // Show checkbox type options
+        if ( $a['type'] == 'checkbox' ) {
+            $dashicons = isset($a['dashicon'] ) ? 'dashicons-before dashicons-' . $a['dashicon'] : '';
+            $selected = ( isset($options[$_key]) && $options[$_key] == '1') ? ' checked="checked" ' : '';
+            if ( isset( $a['disabled'] ) && $a['disabled'] ) {
+                $selected .= ' disabled="disabled"';
+            }
+            $output .= '<div class="radio-group">' . PHP_EOL;
+            $output .= '<input type="checkbox" '.$selected.' value="1" name="'.$name.'" id="'.$name.'">' . PHP_EOL;
+            $output .= '<label class="'.$dashicons.'" for="'.$name.'"> '.$a['title'].'</label>';
+            $output .= '</div>' . PHP_EOL;
+        }
+        
+        if ( $_key == 'minify' ) {
+            $output .= '</div>';
+        }
+
+        return $output;
+
     }
 
 

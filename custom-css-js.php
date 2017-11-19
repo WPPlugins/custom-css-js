@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 2.5 
+ * Version: 2.6 
  * Author: Diana Burduja
  * Author URI: https://www.silkypress.com/
  * License: GPL2
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'CustomCSSandJS' ) ) :
-    define( 'CCJ_VERSION', '2.5' );
+    define( 'CCJ_VERSION', '2.6' );
 /**
  * Main CustomCSSandJS Class
  *
@@ -84,8 +84,9 @@ final class CustomCSSandJS {
             return false;
         }
 
-        $this->print_code_actions();
-
+        if ( is_null( self::$_instance ) ) {
+            $this->print_code_actions();
+        } 
     }
 
     /**
@@ -93,40 +94,15 @@ final class CustomCSSandJS {
      */
     function print_code_actions() {
         foreach( $this->search_tree as $_key => $_value ) {
-            $action = '';
-            switch( $_key ) {
-                case 'admin-css-header-external' :
-                case 'admin-js-header-external' :
-                case 'admin-css-header-internal' :
-                case 'admin-js-header-internal' :
-                    $action = 'admin_head';
-                    break;
-
-                case 'admin-css-footer-external' :
-                case 'admin-js-footer-external' :
-                case 'admin-css-footer-internal' :
-                case 'admin-js-footer-internal' :
-                    $action = 'admin_footer';
-                    break;
-
-                case 'frontend-css-header-external' :
-                case 'frontend-css-footer-external' :
-                case 'frontend-css-header-internal' :
-                case 'frontend-js-header-internal' :
-                case 'frontend-js-header-external' :
-                    $action = 'wp_head';
-                    break;
-                case 'frontend-css-footer-internal' :
-                case 'frontend-js-footer-internal' :
-                case 'frontend-js-footer-external' :
-                    $action = 'wp_footer';
-                    break;
+            $action = 'wp_';
+            if ( strpos( $_key, 'admin' ) !== false ) {
+                $action = 'admin_';
             }
-
-            if ( $action == '' ) {
-                continue;
+            if ( strpos( $_key, 'header' ) !== false ) {
+                $action .= 'head';
+            } else {
+                $action .= 'footer';
             }
-
             add_action( $action, array( $this, 'print_' . $_key ) );
         }
     }
@@ -136,7 +112,7 @@ final class CustomCSSandJS {
      */
     public function __call( $function, $args ) {
 
-        if ( strstr( $function, 'print_' ) == false ) {
+        if ( strpos( $function, 'print_' ) === false ) {
             return false;
         }
 
@@ -153,15 +129,15 @@ final class CustomCSSandJS {
         }
 
         // print the `internal` code
-        if ( strstr( $function, 'internal' ) ) {
+        if ( strpos( $function, 'internal' ) !== false ) {
 
             $before = '<!-- start Simple Custom CSS and JS -->' . PHP_EOL; 
             $after = '<!-- end Simple Custom CSS and JS -->' . PHP_EOL;
-            if ( strstr( $function, 'css' ) ) {
+            if ( strpos( $function, 'css' ) !== false ) {
                 $before .= '<style type="text/css">' . PHP_EOL;
                 $after = '</style>' . PHP_EOL . $after;
             }
-            if ( strstr( $function, 'js' ) ) {
+            if ( strpos( $function, 'js' ) !== false ) {
                 $before .= '<script type="text/javascript">' . PHP_EOL;
                 $after = '</script>' . PHP_EOL . $after;
             }
@@ -178,24 +154,33 @@ final class CustomCSSandJS {
         }
 
         // link the `external` code
-        if ( strstr( $function, 'external' ) ) {
+        if ( strpos( $function, 'external' ) !== false) {
             $in_footer = false;
-            if ( strstr( $function, 'footer' ) ) {
+            if ( strpos( $function, 'footer' ) !== false ) {
                 $in_footer = true;
             }
             
-            if ( strstr( $function, 'js' ) ) {
+            if ( strpos( $function, 'js' ) !== false ) {
                 foreach( $args as $_filename ) {
                     echo PHP_EOL . "<script type='text/javascript' src='".$this->upload_url . '/' . $_filename."'></script>" . PHP_EOL;
                 }
             }
 
-            if ( strstr( $function, 'css' ) ) {
+            if ( strpos( $function, 'css' ) !== false ) {
                 foreach( $args as $_filename ) {
                     $shortfilename = preg_replace( '@\.css\?v=.*$@', '', $_filename );
                     echo PHP_EOL . "<link rel='stylesheet' id='".$shortfilename ."-css'  href='".$this->upload_url . '/' . $_filename ."' type='text/css' media='all' />" . PHP_EOL;
                 }
             }
+        }
+
+        // link the HTML code
+        if ( strpos( $function, 'html' ) !== false ) {
+            foreach( $args as $_post_id ) {
+                $post = get_post( $_post_id );
+                echo $post->post_content . PHP_EOL;
+            }            
+
         }
     }
 

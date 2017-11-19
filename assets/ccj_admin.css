@@ -46,7 +46,11 @@
 }
 .language-js { background: #e4a228; }
 .language-php { background: #e45126; }
+.language-html { background: #e45126; }
 .widefat td, .widefat th, .type.column-type, .check-column, .column-active { vertical-align: middle !important; }
+.type.column-type {
+    text-align: center;
+}
 .column-options span { margin-left: 7px; }
 .column-active .dashicons { font-size: 17px; }
 .column-active a, .column-active a:active, .column-active a:hover, .column-active a:focus { display: block; outline: 0; border: 0; text-decoration: none; }

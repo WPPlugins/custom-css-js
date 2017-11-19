@@ -6,7 +6,7 @@ Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
 Tested up to: 4.6
-Stable tag: 2.5 
+Stable tag: 2.6 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,8 +25,6 @@ Customize your WordPress site's appearance by easily adding custom CSS and JS co
 * Keep your changes also when you change the theme
 
 = Frequently Asked Questions =
-* **Can I recover the codes if I previous uninstalled the plugin?**
-No, on the `Custom CSS and JS` plugin's uninstall all the added code will be removed. Before uninstalling make sure you don't need the codes anymore.
 
 * **What if I want to add multiple external CSS codes?** 
 If you write multiple codes of the same type (for example: two external CSS codes), then all of them will be printed one after another
@@ -50,7 +48,7 @@ Yes.
 The CSS and JS are independent of the theme and they will persist through a theme change. This is particularly useful if you apply CSS and JS for modifying a plugin's output. 
 
 * **Can I use a CSS preprocesor like LESS or Sass?**
-No, for the moment only plain CSS is supported.
+For the moment only plain CSS is supported, but you can check out the [Pro version](https://www.silkypress.com/simple-custom-css-js-pro/) in case you need a CSS preprocessor.
 
 * **Can I upload images for use with my CSS?**
 Yes. You can upload an image to your Media Library, then refer to it by its direct URL from within the CSS stylesheet. For example:
@@ -113,7 +111,15 @@ PHP >= 5.3
 
 3. Add/Edit CSS
 
+$. Add/Edit HTML 
+
 == Changelog ==
+
+= 2.6 =
+* 08/31/2016
+* Feature: add HTML code
+* Fix: add htmlentities when showing them in the editor
+* Feature: when adding a code, show more explanations as comments
 
 = 2.5 =
 * 08/25/2016
