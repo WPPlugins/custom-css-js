@@ -6,7 +6,7 @@ Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
 Tested up to: 4.8
-Stable tag: 3.5 
+Stable tag: 3.6 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -115,7 +115,12 @@ $. Add/Edit HTML
 
 == Changelog ==
 
+= 3.6 =
+* 09/07/2017
+* Fix: compatibility with the CSS Plus plugin
+
 = 3.5 =
+* 08/25/2017
 * Code refactoring
 * Add activate/deactivate link to row actions and in Publish box
 * Make the activate/deactivate links work with AJAX

@@ -463,6 +463,9 @@ class CustomCSSandJS_Admin {
             }
             }
         }
+
+
+        unset($wp_meta_boxes['custom-css-js']['advanced']);
     }
 
 
