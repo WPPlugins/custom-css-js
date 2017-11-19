@@ -38,18 +38,26 @@ class CustomCSSandJS_Admin {
      * Constructor
      */
     public function __construct() {
-        add_action( 'admin_menu', array( $this, 'admin_menu' ) );
-        add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
-        add_action( 'current_screen', array( $this, 'current_screen' ) );
-        add_action( 'admin_notices', array( $this, 'add_new_buttons' ) );
+        $actions = array(
+            'admin_menu'            => 'admin_menu',
+            'admin_enqueue_scripts' => 'admin_enqueue_scripts',
+            'current_screen'        => 'current_screen',
+            'admin_notices'         => 'add_new_buttons',
+            'edit_form_after_title' => 'codemirror_editor',
+            'add_meta_boxes'        => 'add_meta_boxes',
+            'save_post'             => 'options_save_meta_box_data',
+            'trashed_post'          => 'trash_post',
+            'untrashed_post'        => 'trash_post',
+            'wp_loaded'             => 'compatibility_shortcoder',
+            'wp_ajax_ccj_active_code' => 'wp_ajax_ccj_active_code',
+
+        );
+        foreach( $actions as $_key => $_value ) {
+            add_action( $_key, array( $this, $_value ) );
+        }
+
         add_filter( 'manage_custom-css-js_posts_columns', array( $this, 'manage_custom_posts_columns' ) );
         add_action( 'manage_custom-css-js_posts_custom_column', array( $this, 'manage_posts_columns' ), 10, 2 );
-        add_action( 'edit_form_after_title', array( $this, 'codemirror_editor' ) );
-        add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
-        add_action( 'save_post', array( $this, 'options_save_meta_box_data' ) );
-        add_action( 'trashed_post', array( $this, 'trash_post') );
-        add_action( 'untrashed_post', array( $this, 'trash_post') );
-        add_action( 'wp_loaded', array( $this, 'compatibility_shortcoder' ) );
 
         $this->main = CustomCSSandJS();
     }
@@ -61,9 +69,11 @@ class CustomCSSandJS_Admin {
         $menu_slug = 'edit.php?post_type=custom-css-js';
         $submenu_slug = 'post-new.php?post_type=custom-css-js';
 
-        add_submenu_page( $menu_slug, __('Add Custom CSS'), __('Add Custom CSS'), 'manage_options', $submenu_slug .'&language=css');
+        $title = __('Add Custom CSS');
+        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug .'&language=css');
 
-        add_submenu_page( $menu_slug, __('Add Custom JS'), __('Add Custom JS'), 'manage_options', $submenu_slug . '&language=js');
+        $title = __('Add Custom JS');
+        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug . '&language=js');
 
         remove_submenu_page( $menu_slug, $submenu_slug);
     }
@@ -198,6 +208,7 @@ class CustomCSSandJS_Admin {
             .inline.hide-if-no-js{ display: none; }
             .view-switch { display: none; }
             #modified { width: 140px; }
+            #active.manage-column { width: 30px; }
             #type.manage-column { width: 50px; }
             .language { 
                 background: #0c73b8;
@@ -209,7 +220,10 @@ class CustomCSSandJS_Admin {
             }
             .language-js { background: #e4a228; }
             .language-php { background: #e45126; }
-            .type.column-type, .check-column { vertical-align: middle !important; }
+            .type.column-type, .check-column, .column-active { vertical-align: middle !important; }
+            .ccj-dashicons:before { color: grey; }
+            .column-active .dashicons { font-size: 17px; }
+            .column-active a, .column-active a:active, .column-active a:hover, .column-active a:focus { display: block; outline: 0; border: 0; text-decoration: none; }
 
         </style>
         <?php 
@@ -223,6 +237,7 @@ class CustomCSSandJS_Admin {
     function manage_custom_posts_columns( $columns ) {
         return array(
             'cb'    => '<input type="checkbox" />',
+            'active' => '<span class="ccj-dashicons dashicons dashicons-star-empty" title="Active"></span>',
             'type'  => 'Type',
             'title' => 'Title',
             'author'  => 'Author',
@@ -254,6 +269,49 @@ class CustomCSSandJS_Admin {
 
             echo $h_time; 
         }
+
+        if ( $column == 'active' ) {
+            $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post_id ), 'ccj-active-code' );
+            echo '<a href="' . esc_url( $url ) . '" title="'. __( 'Toggle active' ) . '">';
+            if ( $this->is_active( $post_id ) ) {
+                echo '<span class="dashicons dashicons-star-filled" title="The code is active. Click to inactivate it"></span>';
+            } else {
+                echo '<span class="dashicons dashicons-star-empty" title="The code is inactive. Click to activate it"></span>';
+            }
+            echo '</a>';
+
+        }
+    }
+
+    /**
+     * Activate/deactivate a code
+     *
+     * @return void
+     */
+    function wp_ajax_ccj_active_code() {
+        if ( ! isset( $_GET['code_id'] ) ) die();
+
+		if ( check_admin_referer( 'ccj-active-code' ) ) {
+			$code_id = absint( $_GET['code_id'] );
+
+			if ( 'custom-css-js' === get_post_type( $code_id ) ) {
+				update_post_meta( $code_id, '_active', get_post_meta( $code_id, '_active', true ) === 'yes' ? 'no' : 'yes' );
+
+                $this->build_search_tree();
+			}
+		}
+
+		wp_safe_redirect( wp_get_referer() ? remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), wp_get_referer() ) : admin_url( 'edit.php?post_type=custom-css-js' ) );
+		die();
+    }
+
+    /**
+     * Check if a code is active
+     *
+     * @return bool
+     */
+    function is_active( $post_id ) {
+        return get_post_meta( $post_id, '_active', true ) !== 'no';
     }
 
 
@@ -458,8 +516,10 @@ class CustomCSSandJS_Admin {
             <div class="options_meta_box">
             <h3>Linking type</h3>
             <div class="radio-group">
-            <input type="radio" <?php echo $selected['internal']; ?>value="internal" name="custom_code_linking" id="custom_code_linking-internal"><label class="dashicons-before dashicons-editor-alignleft" for="custom_code_linking-internal"> In the HTML Document</label><br />
+
             <input type="radio" <?php echo $selected['external']; ?>value="external" name="custom_code_linking" id="custom_code_linking-external"><label class="dashicons-before dashicons-media-code" for="custom_code_linking-external"> External File</label><br />
+
+            <input type="radio" <?php echo $selected['internal']; ?>value="internal" name="custom_code_linking" id="custom_code_linking-internal"><label class="dashicons-before dashicons-editor-alignleft" for="custom_code_linking-internal"> Internal</label><br />
             </div>
 
 
@@ -557,8 +617,10 @@ class CustomCSSandJS_Admin {
                 $after = '</style>' . PHP_EOL . $after;
             }
             if ( $options['language'] == 'js' ) {
+                if ( ! preg_match( '/<script\b[^>]*>([\s\S]*?)<\/script>/im', $_POST['content'] ) ) {
                 $before .= '<script type="text/javascript">' . PHP_EOL;
                 $after = '</script>' . PHP_EOL . $after;
+                }
             }
         }
 
@@ -581,6 +643,8 @@ class CustomCSSandJS_Admin {
 
     /**
      * Build a tree where you can quickly find the needed custom-css-js posts 
+     *
+     * @return void
      */
     private function build_search_tree() {
 
@@ -592,11 +656,21 @@ class CustomCSSandJS_Admin {
 
         $tree = array();
         foreach ( $posts as $_post ) {
+            if ( ! $this->is_active( $_post->ID ) ) {
+                continue;
+            }
+
             $options = $this->get_options( $_post->ID );
             
             $tree_branch = $options['side'] . '-' .$options['language'] . '-' . $options['type'] . '-' . $options['linking'];
 
-            $tree[ $tree_branch ][] = $_post->ID . '.' . $options['language'] ;
+            $filename = $_post->ID . '.' . $options['language'];
+
+            if ( $options['linking'] == 'external' ) {
+                $filename .= '?v=' . rand(1, 10000); 
+            }
+
+            $tree[ $tree_branch ][] = $filename; 
 
         }
 
