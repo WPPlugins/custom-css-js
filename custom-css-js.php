@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 2.3 
+ * Version: 2.4 
  * Author: Diana Burduja
  * Author URI: https://www.silkypress.com/
  * License: GPL2
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'CustomCSSandJS' ) ) :
-    define( 'CCJ_VERSION', '2.3' );
+    define( 'CCJ_VERSION', '2.4' );
 /**
  * Main CustomCSSandJS Class
  *
@@ -75,6 +75,7 @@ final class CustomCSSandJS {
             include_once( 'includes/admin-screens.php' );
             include_once( 'includes/admin-notices.php' );
             include_once( 'includes/admin-addons.php' );
+            include_once( 'includes/admin-warnings.php' );
          }
 
         $this->search_tree = get_option( 'custom-css-js-tree' );
@@ -257,32 +258,6 @@ function CustomCSSandJS() {
 }
 
 CustomCSSandJS();
-
-
-/**
- * Delete options, posts and files on uninstall
- */
-function custom_css_js_uninstall() {
-
-    delete_option( 'custom-css-js-tree' );
-
-    $wp_upload_dir = wp_upload_dir();
-    $upload_dir = $wp_upload_dir['basedir'] . '/custom-css-js';
-    @array_map( 'unlink', $upload_dir . '/*' ); 
-    @unlink( $upload_dir ); 
-
-    $posts = query_posts( 'post_type=custom-css-js' );
-
-    if ( ! is_array( $posts ) || count( $posts ) == 0 ) {
-        return false;
-    }
-
-    foreach ( $posts as $_post ) {
-        wp_delete_post( $_post, true );
-    }
-
-}
-register_uninstall_hook( __FILE__, 'custom_css_js_uninstall' );
 
 
 /**

@@ -5,8 +5,8 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=diana
 Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
-Tested up to: 4.5
-Stable tag: 2.3 
+Tested up to: 4.6
+Stable tag: 2.4 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -102,6 +102,9 @@ PHP >= 5.3
 * Internet Explorer - version 8 and up
 * Opera - version 9 and up
 
+= Small incompatibilities =
+* If the [qTranslate X](https://wordpress.org/plugins/qtranslate-x/) plugin is adding some `[:]` or `[:en]` characters to your code, then you need to remove the `custom-css-js` post type from the qTranslate settings. Check out [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/08/ccj_qtranslate_compatibility.png) on how to do that.
+
 == Screenshots ==
 
 1. Manage Custom Codes
@@ -111,6 +114,11 @@ PHP >= 5.3
 3. Add/Edit CSS
 
 == Changelog ==
+
+= 2.4 =
+* 08/01/2016
+* Add the "Add CSS Code" and "Add JS Code" buttons next to the page title
+* Compatibility with WP 4.6: the "Modified" column in the Codes listing was empty
 
 = 2.3 =
 * 06/22/2016

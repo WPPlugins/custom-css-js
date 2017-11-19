@@ -115,17 +115,51 @@ class CustomCSSandJS_Admin {
         $cm = $a . '/codemirror';
         $v = CCJ_VERSION;
 
-        wp_enqueue_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery'), $v, false );
+        wp_register_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery'), $v, false );
+        wp_localize_script( 'ccj_admin', 'CCJ', $this->cm_localize() );
+        wp_enqueue_script( 'ccj_admin' );
         wp_enqueue_style( 'ccj_admin', $a . '/ccj_admin.css', array(), $v );
 
+       
         // Only for the new/edit Code's page
         if ( $hook == 'post-new.php' || $hook == 'post.php' ) { 
-            wp_enqueue_script( 'codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
-            wp_enqueue_style( 'codemirror', $cm . '/codemirror-compressed.css', array(), $v );
+            wp_enqueue_script( 'ccj_codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
+            wp_enqueue_style( 'ccj_codemirror', $cm . '/codemirror-compressed.css', array(), $v );
             wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
-            wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('codemirror'), $v, false );
+            wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('ccj_codemirror'), $v, false );
             wp_enqueue_style( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
         }
+    }
+
+
+    /**
+     * Send variables to the ccj_admin.js script
+     */
+    public function cm_localize() {
+
+        $vars = array( 
+            'scroll' => '1'
+        );
+
+        if ( ! function_exists( 'is_plugin_active' ) ) {
+            require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+        }
+
+        // Plugins which conflict with the CodeMirror editor
+        $conflicting_plugins = array(
+            'types/wpcf.php',
+            'advanced-ads-code-highlighter/advanced-ads-code-highlighter.php',
+            'wp-custom-backend-css/wp-custom-backend-css.php',
+            'custom-css-whole-site-and-per-post/h5ab-custom-styling.php',
+        );
+
+        foreach( $conflicting_plugins as $_plugin ) {
+            if ( is_plugin_active( $_plugin ) ) {
+                $vars['scroll'] = '0';
+            }
+        }
+
+        return $vars;
     }
 
     public function add_meta_boxes() {
@@ -225,7 +259,16 @@ class CustomCSSandJS_Admin {
         }
 
         if ( $column == 'modified' ) {
-            $m_time = get_the_modified_time( 'G', true, get_post( $post_id ) );
+            if ( ! isset( $wp_version ) ) {
+                include( ABSPATH . WPINC . '/version.php' );
+            }
+
+            if ( version_compare( $wp_version, '4.6', '>=' ) ) {
+                $m_time = get_the_modified_time( 'G', $post_id );
+            } else {
+                $m_time = get_the_modified_time( 'G', false, $post_id );
+            }
+
             $time_diff = time() - $m_time;
 
             if ( $time_diff > 0 && $time_diff < DAY_IN_SECONDS ) {
