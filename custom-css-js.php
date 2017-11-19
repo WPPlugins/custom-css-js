@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 2.10 
+ * Version: 3.0 
  * Author: Diana Burduja
  * Author URI: https://www.silkypress.com/
  * License: GPL2
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'CustomCSSandJS' ) ) :
-    define( 'CCJ_VERSION', '2.10' );
+    define( 'CCJ_VERSION', '3.0' );
 /**
  * Main CustomCSSandJS Class
  *
@@ -72,6 +72,7 @@ final class CustomCSSandJS {
         $this->upload_dir = $wp_upload_dir['basedir'] . '/custom-css-js';
         $this->upload_url = $wp_upload_dir['baseurl'] . '/custom-css-js';
          if ( is_admin() ) {
+            add_action('admin_init', array($this, 'create_roles'));
             include_once( 'includes/admin-screens.php' );
             include_once( 'includes/admin-addons.php' );
             include_once( 'includes/admin-warnings.php' );
@@ -190,43 +191,151 @@ final class CustomCSSandJS {
      */
     public function register_post_type() {
         $labels = array(
-            'name'               => _x( 'Custom Code', 'post type general name'),
-            'singular_name'      => _x( 'Custom Code', 'post type singular name'),
-            'menu_name'          => _x( 'Custom CSS & JS', 'admin menu'),
-            'name_admin_bar'     => _x( 'Custom Code', 'add new on admin bar'),
-            'add_new'            => _x( 'Add Custom Code', 'add new'),
-            'add_new_item'       => __( 'Add Custom Code'),
-            'new_item'           => __( 'New Custom Code'),
-            'edit_item'          => __( 'Edit Custom Code'),
-            'view_item'          => __( 'View Custom Code'),
-            'all_items'          => __( 'All Custom Code'),
-            'search_items'       => __( 'Search Custom Code'),
-            'parent_item_colon'  => __( 'Parent Custom Code:'),
-            'not_found'          => __( 'No Custom Code found.'),
-            'not_found_in_trash' => __( 'No Custom Code found in Trash.')
+            'name'                   => _x( 'Custom Code', 'post type general name'),
+            'singular_name'          => _x( 'Custom Code', 'post type singular name'),
+            'menu_name'              => _x( 'Custom CSS & JS', 'admin menu'),
+            'name_admin_bar'         => _x( 'Custom Code', 'add new on admin bar'),
+            'add_new'                => _x( 'Add Custom Code', 'add new'),
+            'add_new_item'           => __( 'Add Custom Code'),
+            'new_item'               => __( 'New Custom Code'),
+            'edit_item'              => __( 'Edit Custom Code'),
+            'view_item'              => __( 'View Custom Code'),
+            'all_items'              => __( 'All Custom Code'),
+            'search_items'           => __( 'Search Custom Code'),
+            'parent_item_colon'      => __( 'Parent Custom Code:'),
+            'not_found'              => __( 'No Custom Code found.'),
+            'not_found_in_trash'     => __( 'No Custom Code found in Trash.')
+        );
+
+        $capability_type = 'custom_css';
+        $capabilities = array(
+            'edit_post'              => "edit_{$capability_type}",
+            'read_post'              => "read_{$capability_type}",
+            'delete_post'            => "delete_{$capability_type}",
+            'edit_posts'             => "edit_{$capability_type}s",
+            'edit_others_posts'      => "edit_others_{$capability_type}s",
+            'publish_posts'          => "publish_{$capability_type}s",
+            'read'                   => "read",
+            'delete_posts'           => "delete_{$capability_type}s",
+            'delete_published_posts' => "delete_published_{$capability_type}s",
+            'delete_others_posts'    => "delete_others_{$capability_type}s",
+            'edit_published_posts'   => "edit_published_{$capability_type}s",
+            'create_posts'           => "edit_{$capability_type}s",
         );
 
         $args = array(
-            'labels'             => $labels,
-                    'description'        => __( 'Custom CSS and JS code' ),
-            'public'             => false,
-            'publicly_queryable' => false,
-            'show_ui'            => true,
-            'show_in_menu'       => true,
-            'menu_position'     => 100,
-            'menu_icon'         => 'dashicons-plus-alt',
-            'query_var'          => false,
-            'rewrite'            => array( 'slug' => 'custom-css-js' ),
-            'capability_type'    => 'post',
-            'has_archive'        => true,
-            'hierarchical'       => false,
-            'exclude_from_search'   => true,
-            'menu_position'      => null,
-            'can_export'        => false,
-            'supports'           => array( 'title' )
+            'labels'                 => $labels,
+            'description'            => __( 'Custom CSS and JS code' ),
+            'public'                 => false,
+            'publicly_queryable'     => false,
+            'show_ui'                => true,
+            'show_in_menu'           => true,
+            'menu_position'          => 100,
+            'menu_icon'              => 'dashicons-plus-alt',
+            'query_var'              => false,
+            'rewrite'                => array( 'slug' => 'custom-css-js' ),
+            'capability_type'        => $capability_type,
+            'capabilities'           => $capabilities, 
+            'has_archive'            => true,
+            'hierarchical'           => false,
+            'exclude_from_search'    => true,
+            'menu_position'          => null,
+            'can_export'             => false,
+            'supports'               => array( 'title' )
         );
 
         register_post_type( 'custom-css-js', $args );
+    }
+
+        
+    /**
+     * Create roles and capabilities.
+     */
+    function create_roles() {
+        global $wp_roles;
+
+
+        if ( !current_user_can('update_plugins') )
+            return;
+
+        if ( ! class_exists( 'WP_Roles' ) ) {
+            return;
+        }
+
+        if ( ! isset( $wp_roles ) ) {
+            $wp_roles = new WP_Roles();
+        }
+
+        if ( isset($wp_roles->roles['css_js_designer'])) 
+            return;
+
+        // Add Web Designer role
+        add_role( 'css_js_designer', __( 'Web Designer'), array(
+            'level_9'                => true,
+            'level_8'                => true,
+            'level_7'                => true,
+            'level_6'                => true,
+            'level_5'                => true,
+            'level_4'                => true,
+            'level_3'                => true,
+            'level_2'                => true,
+            'level_1'                => true,
+            'level_0'                => true,
+            'read'                   => true,
+            'read_private_pages'     => true,
+            'read_private_posts'     => true,
+            'edit_users'             => true,
+            'edit_posts'             => true,
+            'edit_pages'             => true,
+            'edit_published_posts'   => true,
+            'edit_published_pages'   => true,
+            'edit_private_pages'     => true,
+            'edit_private_posts'     => true,
+            'edit_others_posts'      => true,
+            'edit_others_pages'      => true,
+            'publish_posts'          => true,
+            'publish_pages'          => true,
+            'delete_posts'           => true,
+            'delete_pages'           => true,
+            'delete_private_pages'   => true,
+            'delete_private_posts'   => true,
+            'delete_published_pages' => true,
+            'delete_published_posts' => true,
+            'delete_others_posts'    => true,
+            'delete_others_pages'    => true,
+            'manage_categories'      => true,
+            'moderate_comments'      => true,
+            'unfiltered_html'        => true,
+            'upload_files'           => true,
+        ) );
+
+        $capabilities = array();
+
+        $capability_types = array( 'custom_css' );
+
+        foreach ( $capability_types as $capability_type ) {
+
+            $capabilities[ $capability_type ] = array(
+                // Post type
+                "edit_{$capability_type}",
+                "read_{$capability_type}",
+                "delete_{$capability_type}",
+                "edit_{$capability_type}s",
+                "edit_others_{$capability_type}s",
+                "publish_{$capability_type}s",
+                "delete_{$capability_type}s",
+                "delete_published_{$capability_type}s",
+                "delete_others_{$capability_type}s",
+                "edit_published_{$capability_type}s",
+            );
+        }
+
+        foreach ( $capabilities as $cap_group ) {
+            foreach ( $cap_group as $cap ) {
+                $wp_roles->add_cap( 'css_js_designer', $cap );
+                $wp_roles->add_cap( 'administrator', $cap );
+            }
+        }
     }
 
 
@@ -258,3 +367,5 @@ function custom_css_js_plugin_action_links( $links ) {
     
 }
 add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), 'custom_css_js_plugin_action_links' );
+
+

@@ -89,16 +89,17 @@ class CustomCSSandJS_Admin {
         $menu_slug = 'edit.php?post_type=custom-css-js';
         $submenu_slug = 'post-new.php?post_type=custom-css-js';
 
+        remove_submenu_page( $menu_slug, $submenu_slug);
+
         $title = __('Add Custom CSS');
-        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug .'&language=css');
+        add_submenu_page( $menu_slug, $title, $title, 'publish_custom_csss', $submenu_slug .'&language=css');
 
         $title = __('Add Custom JS');
-        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug . '&language=js');
+        add_submenu_page( $menu_slug, $title, $title, 'publish_custom_csss', $submenu_slug . '&language=js');
 
         $title = __('Add Custom HTML');
-        add_submenu_page( $menu_slug, $title, $title, 'manage_options', $submenu_slug . '&language=html');
+        add_submenu_page( $menu_slug, $title, $title, 'publish_custom_csss', $submenu_slug . '&language=html');
 
-        remove_submenu_page( $menu_slug, $submenu_slug);
     }
 
 

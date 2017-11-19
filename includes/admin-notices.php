@@ -44,7 +44,7 @@ class CustomCSSandJS_Notices {
 
         if ( !isset($screen->post_type) || $screen->post_type !== 'custom-css-js' )
             return;
- 
+
         if ( ! $notice = $this->choose_notice() )
             return;
 
@@ -86,18 +86,18 @@ class CustomCSSandJS_Notices {
         $days_passed = ceil( ( $now - $this->activation_time ) / 86400 );
 
         switch ( $days_passed ) {
-            case 1 : return '1_day';
-            case 2 : return '2_day';
-            case 3 : break; //return '3_day';
+            case 0 : return '1_day';
+            case 1 : return '2_day';
+            case 2 : break; //return '3_day';
+            case 3 : break;
             case 4 : break;
             case 5 : break;
-            case 6 : break;
-            case 7 : break; // return '7_day';
+            case 6 : break; // return '7_day';
+            case 7 : break;
             case 8 : break;
             case 9 : break;
             case 10 : break;
-            case 11 : break;
-            case 12 : break; //return '12_day';
+            case 11 : break; //return '12_day';
         }
     }
 
