@@ -384,6 +384,15 @@ class CustomCSSandJS_Admin {
     function current_screen_post() {
 
         $this->remove_unallowed_metaboxes();
+
+        $strings = array(
+            'Add CSS Code' => __('Add CSS Code', 'custom-css-js'),
+            'Add JS Code' => __('Add JS Code', 'custom-css-js'),
+            'Add HTML Code' => __('Add HTML Code', 'custom-css-js'),
+            'Edit CSS Code' => __('Edit CSS Code', 'custom-css-js'),
+            'Edit JS Code' => __('Edit JS Code', 'custom-css-js'),
+            'Edit HTML Code' => __('Edit HTML Code', 'custom-css-js'),
+        );
     
         if ( isset( $_GET['post'] ) ) {
             $action = 'Edit';
@@ -394,7 +403,8 @@ class CustomCSSandJS_Admin {
         }
         $language = $this->get_language($post_id);
 
-        $title = $action . ' ' . strtoupper( $language ) . ' code';
+        $title = $action . ' ' . strtoupper( $language ) . ' Code';
+        $title = (isset($strings[$title])) ? $strings[$title] : $strings['Add CSS Code'];
 
         if ( $action == 'Edit' ) {
             $title .= ' <a href="post-new.php?post_type=custom-css-js&language=css" class="page-title-action">'.__('Add CSS Code', 'custom-css-js') .'</a> ';
