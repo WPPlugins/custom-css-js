@@ -14,11 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class CustomCSSandJS_Admin {
 
     /**
-     * An instance of the CustomCSSandJS class
-     */
-    private $main = '';
-
-    /**
      * Default options for a new page
      */
     private $default_options = array(
@@ -40,8 +35,6 @@ class CustomCSSandJS_Admin {
     public function __construct() {
 
         $this->add_functions();
-
-        $this->main = CustomCSSandJS();
     }
 
     /**
@@ -59,26 +52,27 @@ class CustomCSSandJS_Admin {
 
         // Add actions
         $actions = array(
-            'admin_menu' => 'admin_menu',
-            'admin_enqueue_scripts' => 'admin_enqueue_scripts',
-            'current_screen' => 'current_screen',
-            'admin_notices' => 'create_uploads_directory',
-            'edit_form_after_title' => 'codemirror_editor',
-            'add_meta_boxes' => 'add_meta_boxes',
-            'save_post' => 'options_save_meta_box_data',
-            'trashed_post' => 'trash_post',
-            'untrashed_post' => 'trash_post',
-            'admin_post_ccj-autosave' => 'ajax_autosave',
-            'wp_loaded'             => 'compatibility_shortcoder',
-            'wp_ajax_ccj_active_code' => 'wp_ajax_ccj_active_code',
+            'admin_menu'                => 'admin_menu',
+            'admin_enqueue_scripts'     => 'admin_enqueue_scripts',
+            'current_screen'            => 'current_screen',
+            'admin_notices'             => 'create_uploads_directory',
+            'edit_form_after_title'     => 'codemirror_editor',
+            'add_meta_boxes'            => 'add_meta_boxes',
+            'save_post'                 => 'options_save_meta_box_data',
+            'trashed_post'              => 'trash_post',
+            'untrashed_post'            => 'trash_post',
+            'wp_loaded'                 => 'compatibility_shortcoder',
+            'wp_ajax_ccj_active_code'   => 'wp_ajax_ccj_active_code',
+            'post_submitbox_start'      => 'post_submitbox_start',
         );
         foreach( $actions as $_key => $_value ) {
             add_action( $_key, array( $this, $_value ) );
         }
 
 
-        // Add some custom actions
+        // Add some custom actions/filters
         add_action( 'manage_custom-css-js_posts_custom_column', array( $this, 'manage_posts_columns' ), 10, 2 );
+        add_filter( 'post_row_actions', array( $this, 'post_row_actions' ), 10, 2 );
     }
 
 
@@ -115,7 +109,7 @@ class CustomCSSandJS_Admin {
             return false;
 
         // Some handy variables
-        $a = plugins_url( '/', $this->main->plugin_file ). 'assets';
+        $a = plugins_url( '/', CCJ_PLUGIN_FILE). 'assets';
         $cm = $a . '/codemirror';
         $v = CCJ_VERSION;
 
@@ -161,7 +155,13 @@ class CustomCSSandJS_Admin {
     public function cm_localize() {
 
         $vars = array( 
-            'scroll' => '1'
+            'scroll' => '1',
+            'active' => __('Active', 'custom-css-js'),
+            'inactive' => __('Inactive', 'custom-css-js'),
+            'activate' => __('Activate', 'custom-css-js'),
+            'deactivate' => __('Deactivate', 'custom-css-js'),
+            'active_title' => __('The code is active. Click to deactivate it', 'custom-css-js'),
+            'deactive_title' => __('The code is inactive. Click to activate it', 'custom-css-js'),
         );
 
         if ( ! function_exists( 'is_plugin_active' ) ) {
@@ -306,17 +306,17 @@ class CustomCSSandJS_Admin {
         }
 
         if ( $column == 'active' ) {
-            $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post_id ), 'ccj-active-code' );
-            echo '<a href="' . esc_url( $url ) . '" title="'. __( 'Toggle active', 'custom-css-js' ) . '">';
+            $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post_id ), 'ccj-active-code-' .$post_id );
             if ( $this->is_active( $post_id ) ) {
                 $active_title = __('The code is active. Click to deactivate it', 'custom-css-js');
-                echo '<span class="dashicons dashicons-star-filled" title="'.$active_title.'"></span>';
+                $active_icon = 'dashicons-star-filled'; 
             } else {
                 $active_title = __('The code is inactive. Click to activate it', 'custom-css-js');
-                echo '<span class="dashicons dashicons-star-empty ccj_row" title="'.$active_title.'"></span>';
+                $active_icon = 'dashicons-star-empty ccj_row';
             }
-            echo '</a>';
-
+            echo '<a href="' . esc_url( $url ) . '" class="ccj_activate_deactivate" data-code-id="'.$post_id.'" title="'.$active_title . '">' . 
+                '<span class="dashicons '.$active_icon.'"></span>'.
+                '</a>';
         }
     }
 
@@ -328,21 +328,24 @@ class CustomCSSandJS_Admin {
     function wp_ajax_ccj_active_code() {
         if ( ! isset( $_GET['code_id'] ) ) die();
 
-		if ( check_admin_referer( 'ccj-active-code' ) ) {
-			$code_id = absint( $_GET['code_id'] );
+        $code_id = absint( $_GET['code_id'] );
+
+        $response = 'error';
+		if ( check_admin_referer( 'ccj-active-code-' . $code_id) ) {
 
 			if ( 'custom-css-js' === get_post_type( $code_id ) ) {
                 $active = get_post_meta($code_id, '_active', true );
                 if ( $active === false || $active === '' ) {
                     $active = 'yes';
                 }
+                $response = $active;
 				update_post_meta( $code_id, '_active', $active === 'yes' ? 'no' : 'yes' );
 
                 $this->build_search_tree();
 			}
 		}
+        echo $response;
 
-		wp_safe_redirect( wp_get_referer() ? remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), wp_get_referer() ) : admin_url( 'edit.php?post_type=custom-css-js' ) );
 		die();
     }
 
@@ -494,6 +497,12 @@ If you are using the jQuery library, then don\'t forget to wrap your code inside
 jQuery(document).ready(function( $ ){
     // Your code in here 
 });
+
+--
+
+If you want to link a JavaScript file that resides on another server (similar to 
+<script src="https://example.com/your-js-file.js"></script>), then please use 
+the "Add HTML Code" page, as this is a HTML code that links a JavaScript file.
 
 End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
                 }
@@ -898,10 +907,10 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             'Saved: '.date('M d Y | H:i:s').' */' . PHP_EOL;
         }
 
-        if ( wp_is_writable( $this->main->upload_dir ) ) {
+        if ( wp_is_writable( CCJ_UPLOAD_DIR ) ) {
             $file_name = $post_id . '.' . $options['language'];
             $file_content = $before . stripslashes($_POST['content']) . $after;
-            @file_put_contents( $this->main->upload_dir . '/' . $file_name , $file_content );
+            @file_put_contents( CCJ_UPLOAD_DIR . '/' . $file_name , $file_content );
         } 
 
 
@@ -923,7 +932,7 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
             return false;
         }
 
-        $dir = $this->main->upload_dir;
+        $dir = CCJ_UPLOAD_DIR; 
 
         // Create the dir if it doesn't exist
         if ( ! file_exists( $dir ) ) {
@@ -1083,6 +1092,62 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
 
         return $language;
     }
+
+
+    /**
+     * Show the activate/deactivate link in the row's action area
+     */
+    function post_row_actions($actions, $post) {
+        if ( 'custom-css-js' !== $post->post_type ) {
+            return $actions;
+        }
+
+        $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post->ID), 'ccj-active-code-'. $post->ID );
+        if ( $this->is_active( $post->ID) ) {
+            $active_title = __('The code is active. Click to deactivate it', 'custom-css-js');
+            $active_text = __('Deactivate', 'custom-css-js');
+        } else {
+            $active_title = __('The code is inactive. Click to activate it', 'custom-css-js');
+            $active_text = __('Activate', 'custom-css-js');
+        }
+        $actions['activate'] = '<a href="' . esc_url( $url ) . '" title="'. $active_title . '" class="ccj_activate_deactivate" data-code-id="'.$post->ID.'">' . $active_text . '</a>';
+
+        return $actions;
+    }
+
+
+    /**
+    * Show the activate/deactivate link in admin.
+    */
+    public function post_submitbox_start() {
+        global $post;
+
+        if ( ! is_object( $post ) ) return; 
+
+        if ( 'custom-css-js' !== $post->post_type ) return;
+
+        if ( !isset( $_GET['post'] ) ) return;
+
+        $url = wp_nonce_url( admin_url( 'admin-ajax.php?action=ccj_active_code&code_id=' . $post->ID), 'ccj-active-code-'. $post->ID );
+
+
+        if ( $this->is_active( $post->ID) ) {
+            $text = __('Active', 'custom-css-js');
+            $action = __('Deactivate', 'custom-css-js');
+        } else {
+            $text = __('Inactive', 'custom-css-js');
+            $action = __('Activate', 'custom-css-js');
+        }
+        ?>
+        <div id="activate-action"><span style="font-weight: bold;"><?php echo $text; ?></span> 
+        (<a class="ccj_activate_deactivate" data-code-id="<?php echo $post->ID; ?>" href="<?php echo esc_url( $url ); ?>"><?php echo $action ?></a>)
+        </div>
+    <?php
+    }
+
+
+
+
 }
 
 return new CustomCSSandJS_Admin();

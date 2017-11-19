@@ -6,7 +6,7 @@ Email: diana@burduja.eu
 Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
 Requires at least: 3.0.1
 Tested up to: 4.8
-Stable tag: 3.4 
+Stable tag: 3.5 
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -99,6 +99,8 @@ By default only the Administrator will be able to publish/edit/delete Custom Cod
 = Compatibility with qTranslate X plugin =
 * If the [qTranslate X](https://wordpress.org/plugins/qtranslate-x/) plugin is adding some `[:]` or `[:en]` characters to your code, then you need to remove the `custom-css-js` post type from the qTranslate settings. Check out [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/08/ccj_qtranslate_compatibility.png) on how to do that.
 
+= My website has HTTPS urls, but the codes are linked as HTTP =
+The URL for the linked Codes is built just like the URL for other media (from Media Library) by using the WordPress Address option found on the WP Admin -> Settings -> General page, as shown in [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/12/ccj-siteurl.png). If the WordPress Address has HTTPS in the url, then the Custom Codes and all the other media will have HTTPS in the url.
 
 
 == Screenshots ==
@@ -112,6 +114,12 @@ By default only the Administrator will be able to publish/edit/delete Custom Cod
 $. Add/Edit HTML 
 
 == Changelog ==
+
+= 3.5 =
+* Code refactoring
+* Add activate/deactivate link to row actions and in Publish box
+* Make the activate/deactivate links work with AJAX
+* Add Turkish translation
 
 = 3.4 =
 * 07/11/2017
