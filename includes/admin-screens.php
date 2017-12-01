@@ -113,40 +113,34 @@ class CustomCSSandJS_Admin {
         $cm = $a . '/codemirror';
         $v = CCJ_VERSION;
 
-        wp_register_script( 'ccj_admin', $a . '/ccj_admin.js', array('jquery', 'jquery-ui-resizable'), $v, false );
-        wp_localize_script( 'ccj_admin', 'CCJ', $this->cm_localize() );
-        wp_enqueue_script( 'ccj_admin' );
-        wp_enqueue_style( 'ccj_admin', $a . '/ccj_admin.css', array(), $v );
+        wp_register_script( 'ccj-admin', $a . '/ccj_admin.js', array('jquery', 'jquery-ui-resizable'), $v, false );
+        wp_localize_script( 'ccj-admin', 'CCJ', $this->cm_localize() );
+        wp_enqueue_script( 'ccj-admin' );
+        wp_enqueue_style( 'ccj-admin', $a . '/ccj_admin.css', array(), $v );
 
 
         // Only for the new/edit Code's page
         if ( $hook == 'post-new.php' || $hook == 'post.php' ) {
             wp_enqueue_style( 'jquery-ui', 'https://code.jquery.com/ui/1.12.0/themes/base/jquery-ui.css', array(), $v );
-            /*
-            wp_enqueue_script( 'ccj_codemirror', $cm . '/codemirror-compressed.js', array( 'jquery' ), $v, false);
-            wp_enqueue_style( 'ccj_codemirror', $cm . '/codemirror-compressed.css', array(), $v );
-            */
-            wp_enqueue_script( 'ccj_codemirror', $cm . '/lib/codemirror.js', array( 'jquery' ), $v, false);
-            wp_enqueue_style( 'ccj_codemirror', $cm . '/lib/codemirror.css', array(), $v );
-            wp_enqueue_script( 'ccj_admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
-            wp_enqueue_script( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('ccj_codemirror'), $v, false );
-            wp_enqueue_style( 'ccj_scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
+            wp_enqueue_script( 'ccj-codemirror', $cm . '/lib/codemirror.js', array( 'jquery' ), $v, false);
+            wp_enqueue_style( 'ccj-codemirror', $cm . '/lib/codemirror.css', array(), $v );
+            wp_enqueue_script( 'ccj-admin_url_rules', $a . '/ccj_admin-url_rules.js', array('jquery'), $v, false );
+            wp_enqueue_script( 'ccj-scrollbars', $cm . '/addon/scroll/simplescrollbars.js', array('ccj-codemirror'), $v, false );
+            wp_enqueue_style( 'ccj-scrollbars', $cm . '/addon/scroll/simplescrollbars.css', array(), $v );
 
             // Add the language modes
             $cmm = $cm . '/mode/';
-            wp_enqueue_script('cm-xml', $cmm . 'xml/xml.js',               array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-js', $cmm . 'javascript/javascript.js',  array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-css', $cmm . 'css/css.js',               array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-htmlmixed', $cmm . 'htmlmixed/htmlmixed.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-xml', $cmm . 'xml/xml.js',               array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-js', $cmm . 'javascript/javascript.js',  array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-css', $cmm . 'css/css.js',               array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-htmlmixed', $cmm . 'htmlmixed/htmlmixed.js', array('ccj-codemirror'), $v, false);
 
             $cma = $cm . '/addon/';
-            wp_enqueue_script('cm-dialog', $cma . 'dialog/dialog.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-search', $cma . 'search/search.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-searchcursor', $cma . 'search/searchcursor.js',array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-jump-to-line', $cma . 'search/jump-to-line.js', array('ccj_codemirror'), $v, false);
-            wp_enqueue_script('cm-matchesonscrollbar', $cma . 'search/matchesonscrollbar.js', array('ccj_codemirror'), $v, false);
+            wp_enqueue_script('cm-dialog', $cma . 'dialog/dialog.js', array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-search', $cma . 'search/search.js', array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-searchcursor', $cma . 'search/searchcursor.js',array('ccj-codemirror'), $v, false);
+            wp_enqueue_script('cm-jump-to-line', $cma . 'search/jump-to-line.js', array('ccj-codemirror'), $v, false);
             wp_enqueue_style('cm-dialog', $cma . 'dialog/dialog.css', array(), $v );
-            wp_enqueue_style('cm-matchesonscrollbar', $cma . 'search/matchesonscrollbar.css', array(), $v );
 
             // remove the assets from other plugins so it doesn't interfere with CodeMirror
             global $wp_scripts;
@@ -590,6 +584,23 @@ End of comment */ ', 'custom-css-js') . PHP_EOL . PHP_EOL;
                 <div class="code-mirror-before"><div><?php echo htmlentities( $code_mirror_before );?></div></div>
                 <textarea class="wp-editor-area" id="content" mode="<?php echo htmlentities($code_mirror_mode); ?>" name="content"><?php echo $post->post_content; ?></textarea>
                 <div class="code-mirror-after"><div><?php echo htmlentities( $code_mirror_after );?></div></div>
+
+                <table id="post-status-info"><tbody><tr>
+                    <td class="autosave-info">
+                    <span class="autosave-message">&nbsp;</span>
+                <?php
+                    if ( 'auto-draft' != $post->post_status ) {
+                        echo '<span id="last-edit">';
+                    if ( $last_user = get_userdata( get_post_meta( $post->ID, '_edit_last', true ) ) ) {
+                        printf(__('Last edited by %1$s on %2$s at %3$s', 'custom-css-js-pro'), esc_html( $last_user->display_name ), mysql2date(get_option('date_format'), $post->post_modified), mysql2date(get_option('time_format'), $post->post_modified));
+                    } else {
+                        printf(__('Last edited on %1$s at %2$s', 'custom-css-js-pro'), mysql2date(get_option('date_format'),      $post->post_modified), mysql2date(get_option('time_format'), $post->post_modified));
+                    }
+                    echo '</span>';
+                } ?>
+                    </td>
+                </tr></tbody></table>
+
 
                 <input type="hidden" id="update-post_<?php echo $post->ID ?>" value="<?php echo wp_create_nonce('update-post_'. $post->ID ); ?>" />
               </form>

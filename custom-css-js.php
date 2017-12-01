@@ -3,7 +3,7 @@
  * Plugin Name: Simple Custom CSS and JS 
  * Plugin URI: https://wordpress.org/plugins/custom-css-js/
  * Description: Easily add Custom CSS or JS to your website with an awesome editor.
- * Version: 3.8 
+ * Version: 3.9 
  * Author: Diana Burduja
  * Author URI: https://www.silkypress.com/
  * License: GPL2
