@@ -1,20 +1,20 @@
 === Simple Custom CSS and JS ===
 Created: 06/12/2015
 Contributors: diana_burduja
-Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=diana.burduja@gmail.com&lc=AT&item_name=Diana%20Burduja&item_number=Simple%2dCustom%2dCSS%2dand%2dJS%2dplugin&currency_code=EUR&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHosted
 Email: diana@burduja.eu
-Tags: CSS, JS, javascript, custom CSS, custom JS, custom style, site css, add style, customize theme, custom code, external css, css3, style, styles, stylesheet, theme, editor, design, admin
-Requires at least: 3.0.1
-Tested up to: 4.9
-Stable tag: 3.9 
+Tags: custom CSS, custom JS, site css, add style, customize theme 
+Requires at least: 4.2
+Tested up to: 7.1 
+Stable tag: 3.55
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
+Requires PHP: 5.2.4
 
 Easily add Custom CSS or JS to your website with an awesome editor.
 
 == Description ==
 
-Customize your WordPress site's appearance by easily adding custom CSS and JS code without even having to modify your theme or plugin files. This is perfect for adding custom CSS tweaks to your site.
+Customize your WordPress site's appearance by easily adding custom CSS and JS code without even having to modify your theme or plugin files. This is perfect for adding custom CSS tweaks to your site. 
 
 = Features =
 * **Text editor** with syntax highlighting 
@@ -50,16 +50,6 @@ OR...
 
 == Frequently Asked Questions ==
 
-= Requirements =
-PHP >= 5.3
-
-**Browser requirements**
-* Firefox - version 4 and up
-* Chrome - any version
-* Safari - version 5.2 and up
-* Internet Explorer - version 8 and up
-* Opera - version 9 and up
-
 = What if I want to add multiple external CSS codes? =
 If you write multiple codes of the same type (for example: two external CSS codes), then all of them will be printed one after another
 
@@ -94,13 +84,10 @@ Yes. You can upload an image to your Media Library, then refer to it by its dire
 Yes.
 
 = Who can publish/edit/delete Custom Codes? =
-By default only the Administrator will be able to publish/edit/delete Custom Codes. Check out [this article](https://www.silkypress.com/simple_custom_css_js/user-capabilities-simple-custom-css-js-plugin/) for more details on roles and user capabilities customizations.
-
-= Compatibility with qTranslate X plugin =
-* If the [qTranslate X](https://wordpress.org/plugins/qtranslate-x/) plugin is adding some `[:]` or `[:en]` characters to your code, then you need to remove the `custom-css-js` post type from the qTranslate settings. Check out [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/08/ccj_qtranslate_compatibility.png) on how to do that.
+By default only the Administrator will be able to publish/edit/delete Custom Codes. On the plugin activation there is a role created called Web Designer. You can assign this role to a non-admin user in order to allow to publish/edit/delete Custom Codes. On the plugin's Settings page there is an option to remove this role. 
 
 = My website has HTTPS urls, but the codes are linked as HTTP =
-The URL for the linked Codes is built just like the URL for other media (from Media Library) by using the WordPress Address option found on the WP Admin -> Settings -> General page, as shown in [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/12/ccj-siteurl.png). If the WordPress Address has HTTPS in the url, then the Custom Codes and all the other media will have HTTPS in the url.
+The URL for the linked Codes is built just like the URL for other media (from Media Library) by using the WordPress Address option found on the WP Admin -> Settings -> General page, as shown in [this screenshot](https://www.silkypress.com/wp-content/uploads/2016/12/ccj-siteurl.png). If the WordPress Address has HTTPS in the url, then the Custom Codes and all the other media will have HTTPS in the url. 
 
 
 == Screenshots ==
@@ -111,154 +98,83 @@ The URL for the linked Codes is built just like the URL for other media (from Me
 
 3. Add/Edit CSS
 
-$. Add/Edit HTML 
+4. Add/Edit HTML 
 
 == Changelog ==
 
-= 3.9 =
-* 12/01/2017
-* Feature: add "Last edited ..." information under the editor
-* Fix: jump to line when searching
-* Tweak: add message that the Code Revision data is dummy
+= 3.55 =
+* 11/02/2026
+* Fix: https://wordpress.org/support/topic/css-doesnt-work-in-block-editor/#post-19043639 
+* Change: replace the direct database query with a WP_Query implementation
+* Tweak: add version number to some enqueued assets for cache purposes
 
-= 3.8 =
-* 10/19/2017
-* Declare compatibility with WooCommerce 3.2 (https://woocommerce.wordpress.com/2017/08/28/new-version-check-in-woocommerce-3-2/)
-* Fix: avoid conflicts with other plugins that implement the CodeMirror editor
-* Update the CodeMirror library to 5.28 version
+= 3.54.3 =
+* 10/08/2026
+* Fix: check for user capabilities on two AJAX handlers.
 
-= 3.7
-* 10/06/2017
-* Add French and Polish translation
+= 3.54.2 =
+* 10/04/2026
+* Fix: the external custom codes weren't correctly loaded on themes that don't declare support for HTML5 markup
 
-= 3.6 =
-* 09/07/2017
-* Fix: compatibility with the CSS Plus plugin
+= 3.54.1 =
+* 10/03/2026
+* Tweak: add translators' notes to translatable strings
+* Fix: escape outputs as per the WordPress documentation.
 
-= 3.5 =
-* 08/25/2017
-* Code refactoring
-* Add activate/deactivate link to row actions and in Publish box
-* Make the activate/deactivate links work with AJAX
-* Add Turkish translation
+= 3.54 =
+* 08/20/2026
+* Compatibility with WP 7.1 (solved bug https://wordpress.org/support/topic/bug-fix-for-wordpress-7-1-html-snippets-returning-empty-in-__call/ )
+* Change: update the minimum WP requirement to 4.2
 
-= 3.4 =
-* 07/11/2017
-* Security fix according to VN: JVN#31459091 / TN: JPCERT#91837758 
+= 3.53 =
+* 05/20/2026
+* Fix: the "list_table_primary_column" filter should affect only the Custom Code table 
 
-= 3.3 =
-* 06/23/2017
-* Feature: option for adding Codes to the Login Page 
+= 3.52 =
+* 03/06/2026
+* Fix: don't load block_css.css or block_js.js on the frontend 
+* Add option "Remove comment from externally linked custom codes"
 
-= 3.2 =
-* 06/13/2017
-* Fix: compatibility issue with the HTML Editor Syntax Highlighter plugin
+= 3.51.3 =
+* 01/09/2026
+* Fix https://wordpress.org/support/topic/recent-update-crashes-admin-panel/ 
 
-= 3.1 =
-* 05/14/2017
-* Feature: prepare the plugin for translation
+= 3.51.2 =
+* 12/21/2025
+* Compatibility WP6.9
+* Tweak: add translators' notes to translatable strings
+* Tweak: use `wp_delete_file` function, which allows a filter before deleting a file
 
-= 3.0 =
-* 04/12/2017
-* Feature: create the Web Designer role
-* Feature: allow Custom Codes to be managed only by users with the right capabilities
+= 3.51.1 =
+* 10/14/2025
+* Fix: add the drag icon that makes the editor expandable
+* Fix: the syntax highlighting was missing for HTML custom codes due to an array id overridding  
 
-= 2.10 =
-* 02/05/2017
-* Feature: circumvent external file caching by adding a GET parameter
-* Add special offer for Simple Custom CSS and JS pro
+= 3.51 =
+* 09/06/2025
+* Tweak: update the CodeMirror library to the 5.65.20 version 
+* Fix: change the loading method in the Block editor to the recommended "enqueue_block_assets"
 
-= 2.9 =
-* 12/05/2016
-* Compatibility with WP4.7. The "custom HTML code" was not showing up anymore
+= 3.50 =
+* 02/17/2025
+* Fix: the editor doesn't show up under certain conditions 
+* Fix: don't show the code excerpts in the list table, if the "Extended View" option is enabled for posts or pages
 
-= 2.8 =
-* 10/09/2016
-* Feature: add search within the editor accessible with Ctrl+F
-* Feature: make the inactive rows opaque
+= 3.49 =
+* 11/13/2024
+* Fix: add nuance for the "in Block editor" option for websites with WP before v6.6 and after
 
-= 2.7 =
-* 09/04/2016
-* Fix: there was a space in the htmlmixed.%20js url
-* Feature: make the editor resizable
+= 3.48 =
+* 09/24/2024
+* Feature: add JS/CSS custom codes to the Block editor
 
-= 2.6 =
-* 08/31/2016
-* Feature: add HTML code
-* Fix: add htmlentities when showing them in the editor
-* Feature: when adding a code, show more explanations as comments
+= 3.47 =
+* 05/27/2024
+* Fix: use the GMT time for showing when a custom code was published or modified
 
-= 2.5 =
-* 08/25/2016
-* Fix: compatibility with other plugins that interfere with the CodeMirror editor
+= 3.46 =
+* 01/31/2024
+* Tweak: update the Bootstrap and jQuery library links 
+* Tweak: remove the qTranslate-x warning. The qTranslate-x plugin was removed from wp.org since Aug 2021
 
-= 2.4 =
-* 08/01/2016
-* Add the "Add CSS Code" and "Add JS Code" buttons next to the page title
-* Compatibility with WP 4.6: the "Modified" column in the Codes listing was empty
-
-= 2.3 =
-* 06/22/2016
-* Add the includes/admin-notices.php and includes/admin-addons.php
-* Feature: change the editor's scrollbar so it can be caught with the mouse
-
-= 2.2 =
-* 06/22/2016
-* Check compatibility WordPress 4.5.3
-* Add special offer for Simple Custom CSS and JS pro
-
-= 2.1 =
-* 04/24/2016
-* Fix: on multisite installs have to create the custom-css-js folder in the upload dir for each site
-* Fix: the `deactivate code` star wasn't working when first time clicked
-* Fix: In the add/edit Code page filter which meta boxes are allowed
-* Fix: If the custom-css-js folder is not created of is not writable, issue an admin notice.
-
-= 2.0 =
-* 04/11/2016
-* Feature: enable/disable codes
-* Feature: add a GET parameter at the end of external files in order to over circumvent caching
-* Fix: don't add the "<script>" tag from the code if already present. 
-
-= 1.6 =
-* 03/26/2016
-* Fix: the number of codes were limited because query_posts is automatically inserting a limit 
-
-= 1.5 =
-* 10/03/2016
-* Fix: solved a conflict with the `shortcoder` plugin.
-
-= 1.4 =
-* 04/01/2016
-* Tweak: Do not enqueue scripts unless we are editing the a custom-css-js type post.
-* Fix: The register_activation_hook was throwing a notice
-* Fix: add window.onload when initializing the CodeMirror editor
-* Tweak: Differentiated the option names for "Where on page" and "Where in site"
-* Fix: set the correct language modes to CodeMirror object
-* Tweak: remove the `slug` metabox
-* Tweak: use the compressed version of CodeMirror
-
-= 1.3 =
-* 27/12/2015
-* Tweak: changed the submenus to "Add Custom CSS" and "Add Custom JS" instead of "New Custom Code"
-* Tweak: Use `admin_head` instead of `admin_enqueue_scripts` for external files in order to add priority to the code
-* Fix: The javascript code was not shown
-* Fix: For longer code the last line in the editor was hidding because of the CodeMirrorBefore div.
-
-= 1.2 =
-* 14/12/2015
-* Fix: when a code was sent into Trash it still wasn't shown on the website
-
-= 1.1 =
-* 10/12/2015
-* Tweak: for external files use wp_head and wp_footer instead of wp_enqueue_style. Otherwise the CSS and JS is inserted before all the other scripts and are overwritten.
-* Tweak: Save all the codes in files in order to save on database queries
-* Tweak: Rewrite the readme.txt in the form of FAQ for better explanations
-
-= 1.0 =
-* 06/12/2015
-* Initial commit
-
-== Upgrade Notice ==
-
-Nothing at the moment
+[See changelog for all versions](https://plugins.svn.wordpress.org/custom-css-js/trunk/changelog.txt).
